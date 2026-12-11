@@ -108,9 +108,10 @@ function necklace(lit=true){const g=new THREE.Group();
 
 /* ================= PERSONNAGES (visage, cheveux, habits d'époque, squelette articulé) ================= */
 function ppl(o){const root=new THREE.Group(),body=new THREE.Group();root.add(body);
- const skin=MP(o.skin||0xe8b894,.5,{sheen:1,sheenColor:new THREE.Color(0xff9070),sheenRoughness:.5}),top=M(o.coat||o.top,.75),bot=M(o.bot||o.top,.8),hair=MP(o.hair||0x3a2a1a,.5,{sheen:.6}),boot=M(0x15100c,.35),lace=M(0xf4f0e8,.8);
+ const skin=MP(o.skin||0xe8b894,.5,{sheen:1,sheenColor:new THREE.Color(0xff9070),sheenRoughness:.5,emissive:0x331008,emissiveIntensity:.15}),top=M(o.coat||o.top,.75),bot=M(o.bot||o.top,.8),hair=MP(o.hair||0x3a2a1a,.5,{sheen:.6}),boot=M(0x15100c,.35),lace=M(0xf4f0e8,.8);
  add(body,CP(.16,.4),top,0,.38,0).scale.set(1.15,1,.82);add(body,SP(.15),bot,0,.04,0).scale.set(1.25,.9,.9);
  if(o.vest)add(body,BX(.2,.3,.02),M(o.vest,.8),0,.4,.13);
+ if(o.coat||o.vest||o.hat){[.52,.42,.32,.22].forEach(y=>add(body,SP(.012,8,6),gold,0,y,.168));[-1,1].forEach(q=>{const l=add(body,BX(.07,.34,.015),M(o.vest||0x111111,.6),q*.075,.52,.155);l.rotation.z=q*.35;l.rotation.x=-.1});add(body,CY(.2,.27,.34,28),top,0,-.12,0).scale.z=.8;add(body,SP(.045,12,10),lace,0,.64,.14).scale.set(1,1.5,.6)}
  if(o.dress){const pts=[];for(let i=0;i<=14;i++){const u=i/14;pts.push(new THREE.Vector2(L(.16,.62,Math.pow(u,.8)),L(.12,-.58,u)))}
   const g=new THREE.LatheGeometry(pts,64),pa=g.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i),y=pa.getY(i),f=1+Math.sin(Math.atan2(z,x)*14)*.03*(1-(y+.58)/.7);pa.setX(i,x*f);pa.setZ(i,z*f)}g.computeVertexNormals();
   const d=add(body,g,velvet(o.dress));d.material.side=2;add(body,TR(.64,.02),gold,0,-.575,0).rotation.x=PI/2;add(body,SP(.018),new THREE.MeshStandardMaterial({color:0xff2a50,emissive:0x60081a,roughness:.1}),0,.52,.13)}
@@ -119,11 +120,13 @@ function ppl(o){const root=new THREE.Group(),body=new THREE.Group();root.add(bod
  const head=new THREE.Group();head.position.y=.74;body.add(head);
  add(head,SP(.13,32,24),skin,0,.14,0).scale.set(1,1.1,1.02);add(head,SP(.095,20,14),skin,0,.085,.03).scale.set(.95,.8,.9);add(head,SP(.021,12,10),skin,0,.138,.134).scale.set(.85,1.2,1.3);
  [-1,1].forEach(q=>{add(head,SP(.03,12,10),skin,q*.128,.145,-.005).scale.set(.4,1,.75);add(head,SP(.027,10,8),M(0xe0867a,.7),q*.078,.118,.112).scale.set(1,.7,.3)});
- const wh=M(0xf4f0e8,.3),ir=MP(o.eye||0x3a2410,.2,{clearcoat:1});
- [-.045,.045].forEach(x=>{add(head,SP(.02,14,12),wh,x,.17,.113);add(head,SP(.013,12,10),ir,x,.17,.127);add(head,SP(.007,8,8),M(0x050505),x,.17,.136);add(head,SP(.003,6,6),new THREE.MeshBasicMaterial({color:0xfff}),x+.004,.174,.139)});
- const brows=[-.045,.045].map(x=>{const g=new THREE.Group();g.position.set(x,.205,.123);head.add(g);add(g,CP(.005,.04),M(o.brow||0x2a1a0e,.6)).rotation.z=PI/2;return g});
- const mouth=add(head,TR(.035,.007,PI),M(0x8a3030,.5),0,.11,.124);mouth.rotation.z=PI;
- if(!o.bald){const hc=add(head,new THREE.SphereGeometry(.142,28,20,0,PI*2,0,PI*.58),hair,0,.17,-.025);hc.rotation.x=-.18;hc.scale.set(1.02,1.04,1.06);for(let i=-2;i<=2;i++)add(head,SP(.03,8,6),hair,i*.045,.262,.092).scale.set(1,.7,.8)}
+ const wh=M(0xf4f0e8,.25),ir=MP(o.eye||0x3a2410,.15,{clearcoat:1}),nos=M(0x6a2e24,.7);
+ add(head,SP(.012,10,8),skin,0,.163,.127).scale.set(.8,2.2,.8);[-1,1].forEach(q=>add(head,SP(.009,8,8),nos,q*.011,.131,.146).scale.set(1,.7,.7));add(head,SP(.034,14,10),skin,0,.05,.095).scale.set(1.1,.8,.8);
+ [-.045,.045].forEach(x=>{add(head,SP(.024,16,14),wh,x,.17,.11);add(head,SP(.0165,14,12),ir,x,.17,.129);add(head,SP(.0085,10,10),M(0x030303),x,.17,.1385);add(head,SP(.0035,6,6),new THREE.MeshBasicMaterial({color:0xffffff}),x+.005,.176,.1415);add(head,new THREE.SphereGeometry(.0255,14,8,0,PI*2,0,PI*.34),skin,x,.171,.11)});
+ const brows=[-.045,.045].map(x=>{const g=new THREE.Group();g.position.set(x,.208,.122);head.add(g);add(g,CP(.0075,.04),M(o.brow||o.hair||0x2a1a0e,.6)).rotation.z=PI/2;return g});
+ const mouth=new THREE.Group();mouth.position.set(0,.108,.122);head.add(mouth);add(mouth,SP(.022,12,8),M(0x2a0808,.9),0,0,-.004).scale.set(1.35,.55,.35);
+ const lipM=MP(0xb85a5a,.35,{clearcoat:.3});add(mouth,SP(.017,12,8),lipM,0,.0065,.004).scale.set(1.7,.5,.7);add(mouth,SP(.019,12,8),lipM,0,-.0075,.004).scale.set(1.55,.55,.7);
+ if(!o.bald){const hc=add(head,new THREE.SphereGeometry(.142,28,20,0,PI*2,0,PI*.58),hair,0,.17,-.025);hc.rotation.x=-.18;hc.scale.set(1.02,1.04,1.06);for(let i=-2;i<=2;i++)add(head,SP(.03,8,6),hair,i*.045,.262,.092).scale.set(1,.7,.8);[-1,1].forEach(q=>{add(head,SP(.03,10,8),hair,q*.12,.15,.02).scale.set(.7,1.6,.9);add(head,SP(.028,8,6),hair,q*.085,.225,.07).scale.set(1,.8,1)});add(head,SP(.12,16,12),hair,0,.15,-.07).scale.set(1.05,1.05,.9)}
  if(o.long){[-1,1].forEach(q=>add(head,CP(.05,.2),hair,q*.1,.03,-.05));add(head,CP(.1,.25),hair,0,0,-.1)}
  if(o.bun)add(head,SP(.07,14,12),hair,0,.275,-.1);
  if(o.scarf){const sc=add(head,new THREE.SphereGeometry(.15,24,16,0,PI*2,0,PI*.48),M(o.scarf,.9),0,.19,-.03);sc.rotation.x=-.25}
@@ -218,7 +221,7 @@ add(JW,BX(1.4,2.2,.5),wood(1.4,2.2),3.6,1.1,-2.1);
 [-1.6,1.6].forEach(x=>{add(JW,CY(.01,.01,1,6),iron,x,3.5,-.2);const l=add(JW,new THREE.ConeGeometry(.28,.3,24,1,true),M(0x2a5a3a,.5,.3),x,2.88,-.2);l.material.side=2;glow(JW,x,2.8,-.2,1.1,new THREE.Color(1.3,.9,.4))});
 amb(JW,0x9a90a0,0x302418,0xa09080,2.2);const jl=new THREE.PointLight(0xffd29a,14,12,2);jl.position.set(0,2.5,.8);jl.castShadow=true;jl.shadow.mapSize.set(1024,1024);jl.shadow.bias=-.0008;JW.add(jl);
 glow(JW,0,.95,.3,1.6,new THREE.Color(.8,.5,.2));dust(JW,0,.3,-.5,8,3,5);
-const jw=ppl({s:.9,top:0x4a3a30,bot:0x2a2018,vest:0x6a1a1a,hair:0xcccccc,skin:0xe3b48e,mustache:1,glasses:1});jw.root.position.set(0,0,-.7);JW.add(jw.root);
+const jw=ppl({s:.9,top:0x4a3a30,bot:0x2a2018,vest:0x6a1a1a,hair:0xcccccc,skin:0xe3b48e,mustache:1,glasses:1});jw.root.position.set(0,.77,-.7);JW.add(jw.root);
 const coins=[];for(let i=0;i<45;i++){const c=add(JW,CY(.04,.04,.008,16),gold,.25+(Math.random()-.5)*.35,.784+Math.floor(i/9)*.01,.05+(Math.random()-.5)*.25);c.visible=false;coins.push(c)}
 /* ----- BUREAU AUX LETTRES ----- */
 add(LT,BX(10,.2,8),wood(10,8),0,-.1,-1);add(LT,BX(10,4,.3),wood(10,4),0,2,-2.6);add(LT,BX(1.2,1.4,.05),new THREE.MeshBasicMaterial({color:new THREE.Color(.5,.8,1.5)}),-2.2,2,-2.42).castShadow=false;
@@ -260,7 +263,7 @@ const Yv=new THREE.Vector3(0,1,0);
 const stamp=new THREE.Mesh(new THREE.PlaneGeometry(4,1.3),new THREE.MeshBasicMaterial({transparent:true,map:ct(512,160,(c,W,H)=>{c.strokeStyle=c.fillStyle='#c0141c';c.lineWidth=10;c.strokeRect(8,8,W-16,H-16);c.font='bold 100px Impact,sans-serif';c.textAlign='center';c.fillText('SUSPECT',W/2,H-38)})}));stamp.position.set(0,-.4,.2);stamp.rotation.z=-.22;stamp.visible=false;BD.add(stamp);
 
 /* ================= AUDIO (tout est synthétisé) + VOIX ================= */
-let AC,lp,out,NB,mg,musicTimer;const mtof=m=>440*Math.pow(2,(m-69)/12);
+let AC,lp,out,NB,mg,MG,VG,musicTimer,startSynth=()=>{};const mtof=m=>440*Math.pow(2,(m-69)/12);
 function aInit(){AC=new(window.AudioContext||window.webkitAudioContext)();lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=20000;
  const comp=AC.createDynamicsCompressor();comp.threshold.value=-22;comp.ratio.value=3;out=AC.createGain();out.connect(lp);lp.connect(comp);comp.connect(AC.destination);
  const cv=AC.createConvolver(),n=AC.sampleRate*3.4,b=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let v=0;for(let i=0;i<n;i++){const t=i/n;v+=((Math.random()*2-1)-v)*(.15+.85*(1-t));d[i]=v*Math.pow(1-t,2.4)}[.011,.019,.031,.047].forEach((s,j)=>d[Math.floor((s+c*.003)*AC.sampleRate)]+=(j%2?-1:1)*.6/(1+j*.4))}
@@ -268,13 +271,13 @@ function aInit(){AC=new(window.AudioContext||window.webkitAudioContext)();lp=AC.
  NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  const w=AC.createBufferSource(),wf=AC.createBiquadFilter(),wg=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain(),lf2=AC.createGain();w.buffer=NB;w.loop=true;wf.type='lowpass';wf.frequency.value=380;wg.gain.value=.07;w.connect(wf);wf.connect(wg);wg.connect(out);w.start(0,Math.random());lfo.frequency.value=.15;lg.gain.value=.04;lf2.gain.value=140;lfo.connect(lg);lg.connect(wg.gain);lfo.connect(lf2);lf2.connect(wf.frequency);lfo.start();
  const r1=AC.createBufferSource(),rf=AC.createBiquadFilter(),rg=AC.createGain();r1.buffer=NB;r1.loop=true;rf.type='lowpass';rf.frequency.value=150;rg.gain.value=.1;r1.connect(rf);rf.connect(rg);rg.connect(out);r1.start(0,Math.random());
- mg=AC.createGain();mg.gain.value=0;const mf=AC.createBiquadFilter();mf.type='lowpass';mf.frequency.value=3200;mg.connect(mf);mf.connect(out);const ms=AC.createGain();ms.gain.value=.6;mf.connect(ms);ms.connect(cv);
+ MG=AC.createGain();MG.gain.value=0;MG.connect(out);VG=AC.createGain();VG.gain.value=2;VG.connect(out);mg=AC.createGain();mg.gain.value=0;const mf=AC.createBiquadFilter();mf.type='lowpass';mf.frequency.value=3200;mg.connect(mf);mf.connect(out);const ms=AC.createGain();ms.gain.value=.6;mf.connect(ms);ms.connect(cv);
  const CH=[[45,57,60,64],[41,57,60,65],[48,55,60,64],[40,55,59,64]],MEL=[[[76,0],[79,1.5],[81,3]],[[77,0],[76,1.5],[72,3]],[[79,0],[76,1.5],[72,3]],[[71,0],[74,1.5],[76,3]]];
  const pluck=(f,t0,v)=>[[f,'triangle',1],[f*2,'sine',.4],[f*3,'sine',.15]].forEach(([fr,ty,a],i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=fr;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v*a,t0+.008);g.gain.exponentialRampToValueAtTime(.0001,t0+2.4/(1+i*.6));o.connect(g);g.connect(mg);o.start(t0);o.stop(t0+2.5)});
  const bar=(t0,c,bi)=>{c.forEach((m,i)=>[-9,0,9].forEach(dt=>{const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain(),vb=AC.createOscillator(),vg=AC.createGain();o.type='sawtooth';o.frequency.value=mtof(m);o.detune.value=dt;vb.frequency.value=4.5+i*.3;vg.gain.value=5;vb.connect(vg);vg.connect(o.detune);vb.start(t0);vb.stop(t0+5.4);f.type='lowpass';f.frequency.value=520+i*80;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.03,t0+1.8);g.gain.setValueAtTime(.03,t0+3);g.gain.linearRampToValueAtTime(0,t0+5.3);o.connect(f);f.connect(g);g.connect(mg);o.start(t0);o.stop(t0+5.4)}));
   const bo=AC.createOscillator(),bg=AC.createGain();bo.type='sine';bo.frequency.value=mtof(c[0]);bg.gain.setValueAtTime(0,t0);bg.gain.linearRampToValueAtTime(.14,t0+.08);bg.gain.exponentialRampToValueAtTime(.0001,t0+3.9);bo.connect(bg);bg.connect(mg);bo.start(t0);bo.stop(t0+4);
   [0,1,2,3,2,1,2,3].forEach((ix,j)=>pluck(mtof(c[ix]+12),t0+j*.5,.05));MEL[bi].forEach(([m,dt])=>pluck(mtof(m),t0+dt,.1))};
- let nb=AC.currentTime+.2,bi=0;musicTimer=setInterval(()=>{while(nb<AC.currentTime+1){bar(nb,CH[bi%4],bi%4);nb+=4;bi++}},250)}
+ let nb=0,bi=0;startSynth=()=>{if(musicTimer)return;nb=AC.currentTime+.2;musicTimer=setInterval(()=>{while(nb<AC.currentTime+1){bar(nb,CH[bi%4],bi%4);nb+=4;bi++}},250)}}
 function nz(dur,f0,f1,v,type='bandpass',q=2,dl=0,at=0){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),n=AC.currentTime+dl;s.buffer=NB;s.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,n);f.frequency.exponentialRampToValueAtTime(f1,n+dur);
  if(at){g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(v,n+at)}else g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+dur);s.connect(f);f.connect(g);g.connect(out);s.start(n,Math.random());s.stop(n+dur)}
 function tn(fr,dur,v,type='sine',f2=fr,dl=0){const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+dl;o.type=type;o.frequency.setValueAtTime(fr,n);o.frequency.exponentialRampToValueAtTime(f2,n+dur);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+dur);o.connect(g);g.connect(out);o.start(n);o.stop(n+dur)}
@@ -294,9 +297,13 @@ const refresh=()=>{const sc=v=>(MALE.test(v.name)?6:FEM.test(v.name)?-8:0)+(QUAL
 try{refresh();speechSynthesis.addEventListener('voiceschanged',refresh)}catch(e){}
 function say(txt,who,ms=2500){sub(txt,ms);const v=VO[who];try{refresh();const u=new SpeechSynthesisUtterance(txt);u.lang='fr-FR';if(FR[0])u.voice=FR[0];u.pitch=v.p;u.rate=v.r;speechSynthesis.speak(u)}catch(e){}}
 
+/* voix enregistrées : fichiers MP4 à côté d'index.html (la voix de synthèse sert de secours si un fichier manque) */
+const CLIPS={},clip=n=>CLIPS[n]||(CLIPS[n]=Object.assign(new Audio(n),{preload:'auto'}));
+function voice(n,txt,who,ms=2500){sub(txt,ms);const a=clip(n);try{if(!a._s){a._s=AC.createMediaElementSource(a);a._s.connect(VG)}}catch(e){}
+ a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>say(txt,who,ms))}
 /* ================= CHORÉGRAPHIE ================= */
 const V=new THREE.Vector3(),own=(g,o)=>{if(o.parent!==g)g.add(o)},yrEl=$('year'),fade=$('fade');
-const T1=22,T2=34,T3=46,T4=60,END=68;
+const T1=22,T2=34,T3=46,T4=60,END=69;
 /* enfant dans la cuisine : [t,x,z,y,yaw,pitch,marche] */
 const KEYS=[[0,-2.2,-2.3,.52,PI,0,0],[3,-2.2,-2.3,.52,PI,0,1],[6,2.2,0,.52,PI/2,0,0],[7.5,2.2,0,.52,PI/2,0,0],[8.3,3.2,0,1.32,PI/2,1.35,1],[13,5.8,0,1.32,PI/2,1.35,0],[14.5,5.8,0,1.32,PI/2,.45,0],[15.3,5.8,0,1.32,-PI/2,1.35,1],[19,3.2,0,1.32,-PI/2,1.35,0],[20,2.4,0,.52,-PI/2,0,1],[22,2.4,3.4,.52,0,0,0]];
 function cs(t){let i=0;while(i<KEYS.length-2&&t>=KEYS[i+1][0])i++;const a=KEYS[i],b=KEYS[i+1],u=sm(k(t,a[0],b[0]));return{x:L(a[1],b[1],u),z:L(a[2],b[2],u),y:L(a[3],b[3],u),yaw:L(a[4],b[4],u),pit:L(a[5],b[5],u),w:a[6]}}
@@ -340,9 +347,9 @@ function camAt(t,Ar){const s=Ar.find(a=>t>=a[0]&&t<a[1])||Ar[Ar.length-1],u=sm(k
 const E=[],ev=(t,f)=>E.push([t,f]);
 ev(.1,SFX.screw);ev(1.5,SFX.screw);ev(3,SFX.wood);ev(6.1,SFX.creak);ev(6.9,()=>SFX.wood(.7));ev(8,SFX.wood);for(let t=3.2;t<6;t+=.38)ev(t,SFX.step);for(let t=20;t<22;t+=.38)ev(t,SFX.step);
 ev(8.4,SFX.creak);for(let t=8.6;t<13;t+=.62){ev(t,SFX.hand);ev(t+.3,SFX.hand)}for(let t=15.4;t<19;t+=.45){ev(t,SFX.hand);ev(t+.22,SFX.hand)}ev(13.6,SFX.gems);ev(14.2,SFX.cloth);
-ev(T1+3.4,()=>say('Mon Dieu…','jw',1800));ev(T1+6.3,()=>say('Tiens, mon petit.','jw',2000));for(let i=0;i<20;i++)ev(T1+6.4+i*.05,SFX.coin);for(let i=0;i<8;i++)ev(T1+8+i*.1,SFX.coin);
+ev(T1+3.4,()=>voice('bijoutier1.mp4','Mon Dieu…','jw',1800));ev(T1+6.3,()=>voice('bijoutier2.mp4','Tiens, mon petit.','jw',2000));for(let i=0;i<20;i++)ev(T1+6.4+i*.05,SFX.coin);for(let i=0;i<8;i++)ev(T1+8+i*.1,SFX.coin);
 for(let i=0;i<16;i++){ev(T2+i*.75+.06,SFX.quill);ev(T2+i*.75+.15,SFX.coin);ev(T2+i*.75+.4,SFX.paper);ev(T2+i*.75+.5,SFX.seal)}
-ev(T3+1,()=>say('Le chevalier Floriani…','ct'));ev(T3+4.4,()=>say('Ce petit avait tendu une main','ct'));ev(T3+8,()=>say('Deux mains !','ch',1500));ev(T3+8.9,SFX.laugh);
+ev(T3+1,()=>voice('compte1.mp4','Le chevalier Floriani…','ct'));ev(T3+4.4,()=>voice('compte2.mp4','Ce petit avait tendu une main','ct'));ev(T3+8,()=>voice('chevalier.mp4','Deux mains !','ch',1500));ev(T3+8.9,SFX.laugh);
 for(let t=T4+3.4;t<T4+6;t+=.4)ev(t,SFX.paper);ev(T4+7,SFX.thud);E.sort((a,b)=>a[0]-b[0]);
 
 /* ================= BOUCLE ================= */
@@ -355,19 +362,21 @@ function frame(t,dt){let f=0;setT(t);const fpOn=FPV&&t<T3,fv=fpOn?78:42;if(cam.f
  else if(t<T2){setT(t-T1);jeweler(t);cm(t-T1,CJ);f=Math.max(1-k(t,T1+.2,T1+1.7),k(t,T2-1.5,T2-.1))}
  else if(t<T3){setT(t-T2);letters(t);cm(t-T2,CL);f=Math.max(1-k(t,T2+.2,T2+1.6),k(t,T3-1.5,T3-.1))}
  else if(t<T4){const q=t-T3;setT(q);table(q);camAt(q,CT);f=Math.max(1-k(q,0,2),k(q,12.5,14))}
- else{const q=t-T4;setT(q);board(q);camAt(q,CB);f=Math.max(1-k(q,0,2),k(q,6.5,8))}
+ else{const q=t-T4;setT(q);board(q);camAt(q,CB);f=Math.max(1-k(q,0,2),k(q,7.5,9))}
  if(t<T2||t>=T3)yrEl.style.opacity=0;fade.style.opacity=f;
  flames.forEach((l,i)=>l.intensity=l.userData.b*(.85+Math.sin(t*13+i*2)*.08+Math.random()*.08));glows.forEach((s,i)=>{const g=.85+Math.sin(t*11+i*3)*.08+Math.random()*.08;s.scale.set(s.userData.s*g,s.userData.s*g,1)});
  fireC.forEach((m,i)=>m.scale.set(1+Math.sin(t*9+i)*.15,.75+Math.sin(t*13+i*2)*.3+Math.random()*.2,1));dusts.forEach((m,i)=>{m.position.y=Math.sin(t*.25+i)*.08;m.position.x=Math.cos(t*.2+i)*.08});
  grade.uniforms.time.value=t%7;if(t<T4&&Math.random()<dt*6)SFX.crackle();if(t<T1&&Math.random()<dt*2)SFX.cricket();
  lp.frequency.value=t>=T3&&t<T3+10?250*Math.pow(80,k(t,T3,T3+10)):20000; // oreilles bouchées → net
- mg.gain.setTargetAtTime(t<.5?0:.55+.45*k(t,T4-2,T4+4)*(t<END-2?1:1-k(t,END-2,END)),AC.currentTime,.3)}
+ const ml=t<.3?0:(.5+.2*k(t,T4-2,T4+4))*(1-k(t,END-2,END));mg.gain.setTargetAtTime(ml*1.1,AC.currentTime,.3);MG.gain.setTargetAtTime(ml*.45,AC.currentTime,.3)}
 function loop(now){if(!running)return;requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.1);last=now;clock+=dt;while(E.length&&E[0][0]<=clock)E.shift()[1]();frame(Math.min(clock,END),dt);composer.render();if(clock>=END)finish()}
 function titleLoop(now){if(running)return;requestAnimationFrame(titleLoop);const t=now/1000;K.visible=JW.visible=LT.visible=TB.visible=BD.visible=false;TG.visible=true;
  TN.rotation.set(Math.sin(t*.4)*.25,t*.55,Math.sin(t*.3)*.1);TN.position.y=Math.sin(t*.8)*.1;cam.position.set(Math.sin(t*.15)*.6,.3+Math.sin(t*.2)*.15,3.6);cam.lookAt(0,-.6,0);
  glows.forEach((g,i)=>{const f=.85+Math.sin(t*3+i*3)*.15;g.scale.set(g.userData.s*f,g.userData.s*f,1)});grade.uniforms.time.value=t%7;composer.render()}
-function finish(){running=false;clearInterval(musicTimer);speechSynthesis.cancel();setTimeout(()=>AC.close(),500);SUB.remove();yrEl.remove();fade.remove();$('bars').remove();$('site').style.display='flex';requestAnimationFrame(titleLoop)}
+function finish(){running=false;clearInterval(musicTimer);speechSynthesis.cancel();Object.values(CLIPS).forEach(a=>a.pause());setTimeout(()=>AC.close(),500);SUB.remove();yrEl.remove();fade.remove();$('bars').remove();$('site').style.display='flex';requestAnimationFrame(titleLoop)}
 ['keydown','keyup','contextmenu','wheel','touchmove','dragstart'].forEach(e=>addEventListener(e,x=>{if(running)x.preventDefault()},{passive:false}));
 setTimeout(()=>{R.compile(scene,cam);$('load').style.display='none';fade.style.opacity=0;$('start').style.display='flex';requestAnimationFrame(titleLoop)},50);
-const begin=fp=>{FPV=fp;aInit();try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}$('start').remove();running=true;last=performance.now();requestAnimationFrame(loop)};
+const begin=fp=>{FPV=fp;aInit();['bijoutier1.mp4','bijoutier2.mp4','compte1.mp4','compte2.mp4','chevalier.mp4'].forEach(n=>clip(n).load());
+ const mu=clip('musique.mp4');try{if(!mu._s){mu._s=AC.createMediaElementSource(mu);mu._s.connect(MG)}}catch(e){}mu.currentTime=0;mu.addEventListener('error',()=>startSynth(),{once:true});{const pp=mu.play();if(pp&&pp.catch)pp.catch(()=>startSynth())}
+try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}$('start').remove();running=true;last=performance.now();requestAnimationFrame(loop)};
 $('go').onclick=()=>begin(false);$('go2').onclick=()=>begin(true);
