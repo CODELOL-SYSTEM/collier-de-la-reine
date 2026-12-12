@@ -255,7 +255,7 @@ const bdL=new THREE.SpotLight(0xffe8c0,600,40,.6,.6);bdL.position.set(0,2,10);BD
 const reveal=[];
 function card(txt,x,y,w,h,rot,photo,t0){const g=new THREE.Group(),t=ct(256,Math.round(256*h/w),(c,W,H)=>{c.fillStyle='#efe6d0';c.fillRect(0,0,W,H);c.strokeStyle='rgba(60,40,20,.5)';c.lineWidth=3;c.strokeRect(6,6,W-12,H-12);
   if(photo){const gr=c.createLinearGradient(0,0,0,H*.62);gr.addColorStop(0,'#8a8680');gr.addColorStop(1,'#4a4640');c.fillStyle=gr;c.fillRect(20,16,W-40,H*.62);c.fillStyle='#2a2622';c.beginPath();c.arc(W/2,H*.3,30,0,7);c.fill();c.beginPath();c.ellipse(W/2,H*.56,56,34,0,PI,0);c.fill()}
-  c.fillStyle='#1a1410';c.font=`bold ${W/(txt.length>8?9:6)}px Georgia`;c.textAlign='center';c.fillText(txt,W/2,H-18)});
+  c.fillStyle='#1a1410';const ls=txt.length>9&&txt.includes(' ')?txt.split(' '):[txt];let fs=W/(ls.length>1?7:6);c.font=`bold ${fs}px Georgia`;while(Math.max(...ls.map(l=>c.measureText(l).width))>W-24&&fs>8){fs--;c.font=`bold ${fs}px Georgia`}c.textAlign='center';ls.forEach((l,k2)=>c.fillText(l,W/2,H-18-(ls.length-1-k2)*fs*1.05))});
  add(g,BX(w,h,.02),new THREE.MeshStandardMaterial({map:t,roughness:.9}));add(g,SP(.07,14,10),MP(0xaa1111,.2,{clearcoat:1}),0,h/2-.12,.05);g.position.set(x,y,0);g.rotation.z=rot;BD.add(g);reveal.push({o:g,t:t0});return new THREE.Vector3(x,y+h/2-.12,.12)}
 const pR=card('RAOUL',0,-.3,2.6,3.2,.03,1,3.4),pC=card('COMTESSE BONNE',-3.4,1.3,2,2.4,-.06,1,4),pK=card('COMTE',3.4,1.3,2,2.4,.05,1,4.4),pH=card('HENRIETTE',-3.4,-1.4,2,2.4,.07,1,4.8),pL=card('COLLIER ?',3.4,-1.5,2,1.5,-.08,0,5.2),pF=card('CABINET',0,1.95,1.8,1,.02,0,5.6);
 const Yv=new THREE.Vector3(0,1,0);
@@ -377,9 +377,10 @@ function setPaused(p){if(p===paused||!running)return;paused=p;try{if(p){AC.suspe
 function seek(t){t=cl(t,0,END-.05);clock=t;try{speechSynthesis.cancel()}catch(e){}
  Object.values(CLIPS).forEach(a=>{if(a!==MUS){a.pause();a.currentTime=0}});was=was.filter(a=>a===MUS);
  E.length=0;EV.forEach(e=>{if(e[0]>=t)E.push(e)});if(MUS&&!musErr)try{MUS.currentTime=t}catch(e){}}
+let PVon=-1;
 function pvSync(){const i=PW.findIndex(w=>clock>=w[0]&&clock<w[0]+w[1]);
- if(i<0||!pvOk||clock>=END){if(PV.style.display==='block'){PV.style.display='none';PV.pause()}return}
- const u=clock-PW[i][0];if(PV.style.display!=='block'){PV.style.display='block';PV.currentTime=u}else if(Math.abs(PV.currentTime-u)>.4)PV.currentTime=u;
+ if(i<0||!pvOk||clock>=END){if(!PV.paused)PV.pause();PVon=-1;return}
+ const u=clock-PW[i][0];if(PVon!==i){PVon=i;try{PV.currentTime=u}catch(e){}}else if(Math.abs(PV.currentTime-u)>.4)try{PV.currentTime=u}catch(e){}
  if(paused)PV.pause();else if(PV.paused&&!PV.ended)PV.play().catch(()=>{})}
 function uiSync(){$('pl').style.display=paused?'flex':'none';$('pb').style.display=paused?'none':'block';$('pp').textContent=paused?'▶':'⏸';if(!drag)$('seek').value=clock;$('tm').textContent=fm(clock)+' / '+fm(END)}
 let startAt=0;addEventListener('click',x=>{if(!running||performance.now()-startAt<600)return;const t=x.target;if(t.closest&&(t.closest('#pl')||t.closest('#pb')))return;setPaused(!paused)});
