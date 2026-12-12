@@ -8,14 +8,6 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
-
-
-
-
-
-
-
-
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 const $=i=>document.getElementById(i),PI=Math.PI,cl=THREE.MathUtils.clamp;
 const k=(t,a,b)=>cl((t-a)/(b-a),0,1),sm=u=>u*u*(3-2*u),L=(a,b,u)=>a+(b-a)*u;
