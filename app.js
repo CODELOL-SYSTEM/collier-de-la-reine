@@ -6,6 +6,9 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 const $=i=>document.getElementById(i),PI=Math.PI,cl=THREE.MathUtils.clamp;
 const k=(t,a,b)=>cl((t-a)/(b-a),0,1),sm=u=>u*u*(3-2*u),L=(a,b,u)=>a+(b-a)*u;
 
@@ -216,7 +219,7 @@ for(let i=0;i<NKN-1;i++){const l=add(NKV,new THREE.TorusGeometry(.0072,.0022,6,1
 for(let i=1;i<NKN-1;i++){const u=i/(NKN-1),c=i===16,sz=.006+.01*Math.pow(Math.sin(PI*u),1.5);if(i%2===1||c){const gm=add(NKV,new THREE.OctahedronGeometry(c?.028:sz,0),gemM);gm.scale.set(c?.85:1,c?1.5:1.3,c?.85:1);NKG.push([i,gm,add(NKV,TR(c?.03:sz*1.15,.0022),gold),c])}}
 glow(NKV,0,0,0,.16,new THREE.Color(.6,.9,1.8));const nkGl=glows[glows.length-1],nkLt=new THREE.PointLight(0xaad4ff,.6,1.6);NKV.add(nkLt);
 const child=ppl({s:.6,top:0xf0ead8,bot:0x5a4a3a,hair:0x4a3020});K.add(child.root);
-const mother=ppl({s:.9,top:0xd8ccb4,dress:0x4a5a7a,apron:1,hair:0x2a1a10,bun:1,scarf:0xa84a4a});mother.root.position.set(-2.5,.8,.95);K.add(mother.root);
+const mother=ppl({s:.9,top:0xd8ccb4,dress:0x4a5a7a,apron:1,hair:0x2a1a10,bun:1,scarf:0xa84a4a});mother.root.position.set(-2.5,.8,.95);/* la mère est retirée de la scène */
 /* ----- TITRE ----- */
 const TN=necklace(false);TN.scale.setScalar(8);TG.add(TN);TG.add(new THREE.AmbientLight(0x6070a0,1.2));
 const tsp=new THREE.SpotLight(0xfff0d0,400,20,.5,.7);tsp.position.set(2,4,5);tsp.target=TN;TG.add(tsp);[[0x6aa0ff,-3,1,2],[0xffa860,3,-1,2]].forEach(([c,x,y,z])=>{const l=new THREE.PointLight(c,40,12,2);l.position.set(x,y,z);TG.add(l)});
@@ -369,6 +372,7 @@ function kitchen(t){const s=cs(t),c=child;own(K,c.root);c.root.position.set(s.x,
 function jeweler(t){const u=t-T1;fing(child.hands[0],.22,.2);fing(child.hands[1],.22,.2);own(JW,child.root);own(JW,NK);const c=child,j=jw,go=sm(k(u,8.4,10));
  c.root.position.set(0,.52,L(.8,3,go));c.root.rotation.y=L(PI,0,sm(k(u,8.2,8.8)));c.root.scale.setScalar(.6);stand(c,go>0?1:0);if(go===0)c.sh.forEach(s=>s.rotation.x=-L(1.2,2.2,1-sm(k(u,0,1.5))));face(c);
  const ex=sm(k(u,2,3));stand(j,0);j.body.rotation.x=.18*ex;j.sh.forEach(s=>s.rotation.x=-ex);j.el.forEach(e=>e.rotation.x=-.9*ex-.2);j.head.rotation.x=.3*ex;face(j,0,u>3.2&&u<5?.5:0,(u>3.5&&u<4.5)||(u>6.3&&u<7.5)?1:0);
+ if(GLB.jw)standRig(GLB.jw,0,-.7,FWD,ex,-.03-((u>3.5&&u<4.5)||(u>6.3&&u<7.5)?.05*Math.abs(Math.sin(u*9)):0)+(u>3.2&&u<5?.07:0));
  NK.visible=u<8.4;if(u<1.8){c.root.updateMatrixWorld(true);c.hands[1].getWorldPosition(V);NK.position.copy(V).lerp(V.set(0,.84,.42),sm(k(u,1,1.8)));NK.rotation.set(0,u,0)}else if(u<7.4){NK.position.set(0,.84,.42);NK.rotation.set(-PI/2,0,u*.3)}else{NK.position.set(0,.84,.42).lerp(V.set(0,1.2,-.4),sm(k(u,7.4,8.3)));NK.rotation.set(0,0,0)}
  const m=u<7.8?k(u,6.3,7.3):1-k(u,7.8,9);coins.forEach((q,i)=>q.visible=i<45*m)}
 const LL=new THREE.Vector3(),LP=new THREE.Vector3(),LG=new THREE.Vector3(),LB=new THREE.Vector3(),LD=new THREE.Vector3(),QH=new THREE.Quaternion(),QW=new THREE.Quaternion(),DN=new THREE.Vector3(0,-1,0);
@@ -385,7 +389,11 @@ function letters(t){const u=t-T2,NL=8,D=12/NL,idx=Math.min(NL-1,Math.floor(u/D))
  sheet.visible=p<.5;seal.visible=p>.55;seal.position.set(0,.83,-.2);bill.visible=p>.15&&p<.5;bill.position.set(L(-.75,0,k(p,.15,.5)),.84,-.2);
  flyEnv.visible=p>=.5;flyEnv.position.set(L(0,.75,sm(k(p,.55,1))),.82+Math.sin(PI*k(p,.55,1))*.1,-.2);envs.forEach((e,i)=>e.visible=i<idx);
  yrEl.textContent=1885+idx;yrEl.style.opacity=k(t,T2+.3,T2+1)*(1-k(t,T3-1.3,T3-.2))}
-function table(q){stand(mother,0);const e=sm(k(q,46-T3+1,48-T3+1));face(count,e,0,(q>1&&q<2.6)||(q>4.4&&q<6.6)?1:0);face(contessa,0);face(chev,0,0,q>8&&q<8.9?1:0);chev.body.rotation.x=q>9&&q<11?Math.sin(q*22)*.05:0;count.head.rotation.x=e*.1}
+function table(q){stand(mother,0);const e=sm(k(q,46-T3+1,48-T3+1));face(count,e,0,(q>1&&q<2.6)||(q>4.4&&q<6.6)?1:0);face(contessa,0);face(chev,0,0,q>8&&q<8.9?1:0);chev.body.rotation.x=q>9&&q<11?Math.sin(q*22)*.05:0;count.head.rotation.x=e*.1;
+ const tk=(q>1&&q<2.6)||(q>4.4&&q<6.6),lau=q>8&&q<8.9;
+ if(GLB.count)seatRig(GLB.count,-.55,-.95,.535,FWD,-.05-(tk?.05*Math.abs(Math.sin(q*9)):0)+e*.04);
+ if(GLB.contessa)seatRig(GLB.contessa,.55,-.95,.535,FWD,-.03);
+ if(GLB.chev)seatRig(GLB.chev,.1,.95,.535,BWD,-.03-(lau?.12*Math.sin(q*22):0)-(q>9&&q<11?.05*Math.sin(q*22):0),lau?.01*Math.abs(Math.sin(q*22)):0)}
 function board(q){reveal.forEach(r=>{const u=sm(k(q,r.t,r.t+.4));r.o.visible=u>0;r.o.scale.setScalar(.4+.6*u)});const u=k(q,7,7.25);stamp.visible=u>0;stamp.scale.setScalar(L(3,1,u));bdL.position.x=Math.sin(q*.7)*.5}
 /* caméras : [début, fin, pos A, pos B, cible A, cible B] */
 const CK=[[0,1,[-1,1.8,2.6],[-1.2,1.6,1.8],[-1.8,.9,-2.5],[-1.8,.9,-2.5]],[1,4.2,[-1.3,1.15,-1.1],[-1.6,1.1,-1.5],[-2.2,.95,-2.6],[-2.2,.95,-2.6]],[4.2,8.2,[-.5,1.7,1.8],[2,1.5,2.8],[.5,.6,-1],[2.8,.8,0]],[8.2,10,[1.4,1.5,1.6],[2.4,1.35,1.3],[2.6,1.1,0],[3.6,1.2,0]],[10,13,[5,1.6,1.8],[4.6,1.5,1.5],[3.8,1.2,0],[5,1.2,0]],[13,14.2,[6,1.75,1.6],[6.15,1.7,1.2],[6.3,1.5,0],[6.4,1.5,0]],[14.2,16.1,[6.2,1.9,1.1],[6.5,1.85,.9],[6.35,1.5,0],[6.3,1.55,0]],[16.1,20.4,[5.5,2.2,3.5],[3.5,1.7,3.3],[4.5,1.1,0],[3.2,1,0]],[20.4,22,[.3,1.5,3.8],[.9,1.4,3.9],[2,.5,.8],[2.3,.5,2.4]]];
@@ -420,6 +428,62 @@ function frame(t,dt){let f=0;FDT=dt;setT(t);const fpOn=FPV&&t<T3,fv=fpOn?78:42;i
  grade.uniforms.time.value=t%7;if(t<T4&&Math.random()<dt*6)SFX.crackle();if(t<T1&&Math.random()<dt*2)SFX.cricket();
  lp.frequency.value=t>=T3&&t<T3+10?250*Math.pow(80,k(t,T3,T3+10)):20000; // oreilles bouchées → net
  const ml=t<.3?0:(.5+.2*k(t,T4-2,T4+4))*(1-k(t,END-2,END));mg.gain.setTargetAtTime(ml*1.1,AC.currentTime,.3);MG.gain.setTargetAtTime(ml*.45,AC.currentTime,.3)}
+/* ================= PERSONNAGES IMPORTÉS (.glb en T-pose) : posés par le code, quel que soit le squelette ================= */
+const GLB={},UPV=new THREE.Vector3(0,1,0),_p1=new THREE.Vector3(),_p2=new THREE.Vector3(),_q1=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_q3=new THREE.Quaternion(),_R=new THREE.Vector3(),_F0=new THREE.Vector3();
+const V3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
+function classify(name){const lo=name.toLowerCase();let suf=false;
+ if(!/left|right/.test(lo)&&(/(^|[._\-\s:])[lr]($|[._\-\s:\d])/.test(lo)))suf=true;
+ let n=lo.replace(/left|right/g,'').replace(/[^a-z0-9]/g,'');if(suf&&/[lr]$/.test(n))n=n.slice(0,-1);
+ if(/(hips|pelvis)$/.test(n))return'hips';if(/(forearm|lowerarm)$/.test(n))return'fore';if(/(upperarm|arm)$/.test(n))return'arm';if(/hand$/.test(n))return'hand';
+ if(/(upleg|thigh|upperleg)$/.test(n))return'thigh';if(/(lowerleg|calf|shin|leg)$/.test(n))return'shin';if(/foot$/.test(n))return'foot';
+ if(/toe(base|s|1)?$/.test(n))return'toe';if(/spine\d?$/.test(n))return'spine';if(/neck\d?$/.test(n))return'neck';if(/head$/.test(n))return'head';return null}
+function mkRig(model,H){const root=new THREE.Group();root.add(model);root.updateMatrixWorld(true);const all={};
+ model.traverse(o=>{o.userData.q0=o.quaternion.clone();if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false}else{const p=classify(o.name||'');if(p)(all[p]=all[p]||[]).push(o)}});
+ const wp=o=>o.getWorldPosition(new THREE.Vector3()),hips=(all.hips||[])[0],head=(all.head||[])[0],neck=(all.neck||[])[0];
+ if(!hips||!head)throw new Error('squelette non reconnu (hips/head introuvables)');
+ const hp=wp(hips);
+ _F0.set(0,0,0);let nt=0;(all.toe||[]).forEach(t=>{const tp=wp(t);let best=null,bd=9e9;(all.foot||[]).forEach(f=>{const fp=wp(f),d=fp.distanceTo(tp);if(d<bd){bd=d;best=fp}});if(best){_F0.x+=tp.x-best.x;_F0.z+=tp.z-best.z;nt++}});
+ const F0=nt&&(_F0.x*_F0.x+_F0.z*_F0.z)>1e-8?V3(_F0.x,0,_F0.z).normalize():V3(0,0,1),R0=V3().crossVectors(F0,UPV);
+ const pick=part=>{const a=all[part]||[];if(!a.length)return[null,null];const s2=a.map(o=>[o,wp(o).sub(hp).dot(R0)]).sort((x,y)=>x[1]-y[1]);return[s2[0][0],s2[s2.length-1][0]]};
+ const spn=(all.spine||[]).slice().sort((a,b)=>wp(a).y-wp(b).y)[0]||null,rig={root,model,F0,hips,head,neck,spine:spn,arm:pick('arm'),fore:pick('fore'),hand:pick('hand'),thigh:pick('thigh'),shin:pick('shin'),foot:pick('foot'),toe:pick('toe')};
+ const feet=(all.foot||[]).concat(all.toe||[]);let fy=1e9;feet.forEach(f=>{fy=Math.min(fy,wp(f).y)});const hh=feet.length?(wp(head).y-fy)/.85:0;
+ let sc=1;if(hh>0)sc=H/hh;else{const b=new THREE.Box3().setFromObject(model);const sz=b.getSize(new THREE.Vector3());if(sz.y>0)sc=H/sz.y}
+ root.scale.setScalar(sc);return rig}
+/* pose assise : les os sont orientés vers des directions du monde, à partir du T-pose d'origine */
+function seatRig(rig,x,z,hipY,fd,nod=0,bounce=0){const{root,model}=rig;
+ root.rotation.y=Math.atan2(fd.x,fd.z)-Math.atan2(rig.F0.x,rig.F0.z);
+ model.traverse(o=>{if(o.userData.q0)o.quaternion.copy(o.userData.q0)});
+ _R.crossVectors(fd,UPV);const R=_R.clone();
+ const A=(b,c,d)=>{if(!b||!c)return;root.updateMatrixWorld(true);b.getWorldPosition(_p1);c.getWorldPosition(_p2);_p2.sub(_p1);if(_p2.lengthSq()<1e-12)return;_p2.normalize();_q1.setFromUnitVectors(_p2,d.normalize());b.getWorldQuaternion(_q2);_q2.premultiply(_q1);b.parent.getWorldQuaternion(_q3);b.quaternion.copy(_q3.invert().multiply(_q2))};
+ [0,1].forEach(i=>{const sg=i?1:-1;
+  A(rig.thigh[i],rig.shin[i],fd.clone().addScaledVector(R,sg*.1).addScaledVector(UPV,-.03));
+  A(rig.shin[i],rig.foot[i],V3(0,-1,0).addScaledVector(fd,.06));
+  A(rig.arm[i],rig.fore[i],V3(0,-.8,0).addScaledVector(fd,.5).addScaledVector(R,sg*.12));
+  A(rig.fore[i],rig.hand[i],V3(0,-.12,0).addScaledVector(fd,.95).addScaledVector(R,-sg*.3))});
+ if(nod){root.updateMatrixWorld(true);rig.head.getWorldQuaternion(_q2);_q1.setFromAxisAngle(R,nod);_q2.premultiply(_q1);rig.head.parent.getWorldQuaternion(_q3);rig.head.quaternion.copy(_q3.invert().multiply(_q2))}
+ root.updateMatrixWorld(true);rig.hips.getWorldPosition(_p1);root.position.x+=x-_p1.x;root.position.z+=z-_p1.z;root.position.y+=hipY+bounce-_p1.y;root.updateMatrixWorld(true)}
+/* pose debout (bijoutier) : ex = 0..1 il se penche et lève les avant-bras pour examiner le collier */
+function standRig(rig,x,z,fd,ex=0,nod=0){const{root,model}=rig;
+ root.rotation.y=Math.atan2(fd.x,fd.z)-Math.atan2(rig.F0.x,rig.F0.z);
+ model.traverse(o=>{if(o.userData.q0)o.quaternion.copy(o.userData.q0)});
+ _R.crossVectors(fd,UPV);const R=_R.clone();
+ const rot=(b,ang)=>{if(!b||!ang)return;root.updateMatrixWorld(true);b.getWorldQuaternion(_q2);_q1.setFromAxisAngle(R,ang);_q2.premultiply(_q1);b.parent.getWorldQuaternion(_q3);b.quaternion.copy(_q3.invert().multiply(_q2))};
+ const A=(b,c,d)=>{if(!b||!c)return;root.updateMatrixWorld(true);b.getWorldPosition(_p1);c.getWorldPosition(_p2);_p2.sub(_p1);if(_p2.lengthSq()<1e-12)return;_p2.normalize();_q1.setFromUnitVectors(_p2,d.normalize());b.getWorldQuaternion(_q2);_q2.premultiply(_q1);b.parent.getWorldQuaternion(_q3);b.quaternion.copy(_q3.invert().multiply(_q2))};
+ rot(rig.spine,-.16*ex);
+ [0,1].forEach(i=>{const sg=i?1:-1;
+  A(rig.thigh[i],rig.shin[i],V3(0,-1,0).addScaledVector(R,sg*.05));A(rig.shin[i],rig.foot[i],V3(0,-1,0));
+  A(rig.arm[i],rig.fore[i],V3(0,-.9,0).addScaledVector(fd,.25+.3*ex).addScaledVector(R,sg*.12));
+  A(rig.fore[i],rig.hand[i],V3(0,-.9+1.2*ex,0).addScaledVector(fd,.3+.55*ex).addScaledVector(R,-sg*.25*ex))});
+ rot(rig.head,nod);
+ root.updateMatrixWorld(true);rig.hips.getWorldPosition(_p1);root.position.x+=x-_p1.x;root.position.z+=z-_p1.z;
+ let fy=1e9;[...rig.foot,...rig.toe].forEach(f=>{if(f){f.getWorldPosition(_p2);fy=Math.min(fy,_p2.y)}});root.position.y-=fy;root.updateMatrixWorld(true)}
+const GLD=new GLTFLoader(),DR=new DRACOLoader();DR.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/');GLD.setDRACOLoader(DR);GLD.setMeshoptDecoder(MeshoptDecoder);
+function loadRig(url,H,cb){try{GLD.load(url,g=>{try{cb(mkRig(g.scene,H))}catch(e){console.warn('modèle inutilisable :',url,e.message)}},undefined,()=>console.warn('modèle introuvable :',url))}catch(e){console.warn(url,e)}}
+loadRig('compte.glb',1.7,r=>{GLB.count=r;TB.add(r.root);count.root.visible=false});
+loadRig('comptesse.glb',1.62,r=>{GLB.contessa=r;TB.add(r.root);contessa.root.visible=false});
+loadRig('bijoutier.glb',1.7,r=>{GLB.jw=r;JW.add(r.root);jw.root.visible=false});
+loadRig('chevalier.glb',1.72,r=>{GLB.chev=r;TB.add(r.root);chev.root.visible=false});
+const FWD=V3(0,0,1),BWD=V3(0,0,-1);
 /* ================= LECTEUR : clic droit = pause + barre de temps ; pierre.mp4 ================= */
 let paused=false,was=[],drag=false,MUS=null,musErr=false;const EV=E.slice();
 const PV=$('pv'),PW=[[9,4],[16.9,3.5]];let pvOk=true;PV.addEventListener('error',()=>{pvOk=false});
