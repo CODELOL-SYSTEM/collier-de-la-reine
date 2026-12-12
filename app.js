@@ -100,11 +100,13 @@ function candle(p,x,y,z,i=6){add(p,CY(.025,.03,.18,20),MP(0xf2e6c8,.45,{sheen:1,
 
 /* ---------- le collier : chaîne + diamants taillés ---------- */
 const gemM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.02,metalness:.3,emissive:0x8fc0ff,emissiveIntensity:.35,envMapIntensity:1.2,flatShading:true});
-function necklace(lit=true){const g=new THREE.Group();
- for(let i=0;i<48;i++){const a=i/48*2*PI,l=add(g,new THREE.TorusGeometry(.011,.0028,6,12),gold,Math.cos(a)*.12,Math.sin(a)*.12,0);l.rotation.z=a+PI/2;if(i%2)l.rotation.y=PI/2;l.scale.x=1.4}
- for(let i=0;i<26;i++){const a=i/26*2*PI,big=i%5===0,x=Math.cos(a)*.12,y=Math.sin(a)*.12;add(g,new THREE.OctahedronGeometry(big?.026:.013,0),gemM,x,y,0).scale.y=1.3;if(big)glow(g,x,y,0,.06,new THREE.Color(.6,.9,1.6))}
- add(g,new THREE.OctahedronGeometry(.036,0),gemM,0,-.165,0).scale.set(.8,1.5,.8);add(g,TR(.03,.005),gold,0,-.13,0);glow(g,0,-.165,0,.12,new THREE.Color(.6,.9,1.8));
- if(lit){g.add(new THREE.PointLight(0xaad4ff,.8,2));glow(g,0,0,0,.5,new THREE.Color(.5,.8,1.4))}return g}
+function necklace(lit=true){const g=new THREE.Group(),NN=29,pts=[],X=new THREE.Vector3(1,0,0),qs=[new THREE.Quaternion(),new THREE.Quaternion().setFromAxisAngle(X,PI/2)];
+ for(let i=0;i<NN;i++){const u=i/(NN-1);pts.push(new THREE.Vector3(L(-.135,.135,u),-.16*Math.pow(Math.sin(PI*u),.9),0))}
+ for(let i=0;i<NN-1;i++){const a=pts[i],b=pts[i+1],l=add(g,new THREE.TorusGeometry(.0078,.0022,6,10),gold,(a.x+b.x)/2,(a.y+b.y)/2,0);l.scale.x=1.5;l.quaternion.copy(new THREE.Quaternion().setFromUnitVectors(X,new THREE.Vector3().subVectors(b,a).normalize())).multiply(qs[i%2])}
+ for(let i=1;i<NN-1;i++){const u=i/(NN-1),c=i===(NN-1)/2,sz=.007+.012*Math.pow(Math.sin(PI*u),1.5);
+  if(i%2===1||c){const y=pts[i].y+(c?-.01:0);add(g,new THREE.OctahedronGeometry(c?.03:sz,0),gemM,pts[i].x,y,0).scale.set(c?.85:1,c?1.6:1.3,c?.85:1);add(g,TR(c?.032:sz*1.15,.0025),gold,pts[i].x,y,0)}}
+ [0,NN-1].forEach(i=>add(g,TR(.01,.003),gold,pts[i].x,pts[i].y,0));
+ glow(g,0,-.17,0,.12,new THREE.Color(.6,.9,1.8));if(lit){g.add(new THREE.PointLight(0xaad4ff,.8,2));glow(g,0,-.08,0,.5,new THREE.Color(.5,.8,1.4))}return g}
 
 /* ================= PERSONNAGES (visage, cheveux, habits d'époque, squelette articulé) ================= */
 function ppl(o){const root=new THREE.Group(),body=new THREE.Group();root.add(body);
@@ -137,11 +139,14 @@ function ppl(o){const root=new THREE.Group(),body=new THREE.Group();root.add(bod
  const sh=[],el=[],hands=[],hip=[],kn=[];
  for(const sx of[-1,1]){const s=new THREE.Group();s.position.set(sx*.22,.68,0);body.add(s);add(s,CP(.045,.21),top,0,-.15,0);add(s,SP(.055,14,10),top);
   const e=new THREE.Group();e.position.y=-.3;s.add(e);add(e,CP(.04,.2),top,0,-.14,0);add(e,SP(.045,12,8),top);add(e,TR(.046,.014),lace,0,-.27,0).rotation.x=PI/2;
-  const h=new THREE.Group();h.position.y=-.3;e.add(h);add(h,SP(.04,14,10),skin,0,-.035,0).scale.set(1,1.1,.6);for(let i=0;i<4;i++)add(h,CP(.0095,.032),skin,(i-1.5)*.02,-.09,0);
+  const h=new THREE.Group();h.position.y=-.3;e.add(h);add(h,SP(.04,14,10),skin,0,-.035,0).scale.set(1,1.1,.6);h.userData.fg=[];
+  for(let i=0;i<4;i++){const f1=new THREE.Group();f1.position.set((i-1.5)*.02,-.062,0);h.add(f1);add(f1,CP(.0095,.018),skin,0,-.014,0);const f2=new THREE.Group();f2.position.y=-.034;f1.add(f2);add(f2,CP(.0085,.016),skin,0,-.012,0);h.userData.fg.push([f1,f2])}
+  const t1=new THREE.Group();t1.position.set(-sx*.032,-.03,-.008);t1.rotation.z=-sx*.5;h.add(t1);add(t1,CP(.011,.022),skin,0,-.02,0);const t2=new THREE.Group();t2.position.y=-.036;t1.add(t2);add(t2,CP(.0095,.016),skin,0,-.012,0);h.userData.th=[t1,t2];
   sh.push(s);el.push(e);hands.push(h);
   const hp=new THREE.Group();hp.position.set(sx*.09,0,0);body.add(hp);add(hp,CP(.068,.3),bot,0,-.21,0);add(hp,SP(.072,12,10),bot);
   const kg=new THREE.Group();kg.position.y=-.42;hp.add(kg);add(kg,CP(.05,.28),bot,0,-.2,0);add(kg,SP(.056,10,8),bot);add(kg,SP(.05,14,10),boot,0,-.425,.05).scale.set(.95,.6,2);add(kg,BX(.05,.03,.02),gold,0,-.41,.115);hip.push(hp);kn.push(kg)}
- root.scale.setScalar(o.s);return{root,body,head,brows,mouth,sh,el,hands,hip,kn}}
+ hands.forEach(h=>fing(h,.22,.2));root.scale.setScalar(o.s);return{root,body,head,brows,mouth,sh,el,hands,hip,kn}}
+function fing(h,c,t){h.userData.fg.forEach(([f1,f2],i)=>{const q=c*(.9+i*.04);f1.rotation.x=q*.9;f2.rotation.x=q*1.1});const[a,b]=h.userData.th;a.rotation.x=t*.6;b.rotation.x=t*.9}
 let T=0;const setT=v=>{T=v};
 const face=(p,e=0,sur=0,talk=0)=>{p.mouth.scale.y=cl(L(1,.12,e)+sur+talk*Math.abs(Math.sin(T*13))*.8,.12,1.8);p.brows[0].rotation.z=-e*.5;p.brows[1].rotation.z=e*.5};
 function stand(p,w=0){const a=Math.sin(T*7)*w;p.body.rotation.x=0;p.head.rotation.x=0;p.hip[0].rotation.x=a*.5;p.hip[1].rotation.x=-a*.5;p.kn[0].rotation.x=Math.max(0,-a)*.7;p.kn[1].rotation.x=Math.max(0,a)*.7;p.sh[0].rotation.set(-a*.4,0,-.08);p.sh[1].rotation.set(a*.4,0,.08);p.el.forEach(e=>e.rotation.x=-.2)}
@@ -196,11 +201,20 @@ add(K,CY(.04,.06,.4,12),mW,7.5,1.2,.7);add(K,CY(.28,.28,.04,24),mW,7.5,1.42,.7);
 {const c=new THREE.Group();c.position.set(6.6,3.05,0);K.add(c);add(c,TR(.45,.02),gold).rotation.x=PI/2;for(let i=0;i<5;i++){const a=i/5*PI*2;add(c,CY(.02,.025,.12,10),M(0xf2e6c8,.7),Math.cos(a)*.45,.06,Math.sin(a)*.45);glow(c,Math.cos(a)*.45,.16,Math.sin(a)*.45,.4,GL)}}
 const cabL=new THREE.PointLight(0xffb070,6,8,2);cabL.position.set(6.3,2.2,.6);K.add(cabL);rug(K,6.6,.2,2.2,2,1.042);
 const NK=necklace();NK.position.set(6.4,1.5,0);K.add(NK);
-{const gl=new THREE.MeshPhysicalMaterial({color:0xcfe4ff,transparent:true,opacity:.09,roughness:.03,depthWrite:false,side:2});
- add(K,CY(.3,.3,.04,32),wood(.6,.04),6.4,1.3,0);const dm=add(K,new THREE.CylinderGeometry(.3,.3,.46,32,1,true),gl,6.4,1.55,0);dm.castShadow=false;add(K,TR(.3,.012),gold,6.4,1.78,0).rotation.x=PI/2;add(K,CY(.006,.006,.2,6),gold,6.4,1.42,-.03);
+let LID,FP;{const gl=new THREE.MeshPhysicalMaterial({color:0xcfe4ff,transparent:true,opacity:.09,roughness:.03,depthWrite:false,side:2});
+ add(K,CY(.3,.3,.04,32),wood(.6,.04),6.4,1.3,0);add(K,CY(.21,.23,.03,32),velvet(0x8a1020),6.4,1.335,0);
+ [-1,1].forEach(q=>{add(K,BX(.5,.34,.012),gl,6.4,1.49,q*.25).castShadow=false;{const sp=add(K,BX(.012,.34,.5),gl,6.4+q*.25,1.49,0);sp.castShadow=false;if(q<0)FP=sp}[-1,1].forEach(r=>add(K,BX(.02,.34,.02),gold,6.4+q*.25,1.49,r*.25));[1.32,1.66].forEach(y=>{add(K,BX(.52,.02,.02),gold,6.4,y,q*.25);add(K,BX(.02,.02,.5),gold,6.4+q*.25,y,0)})});
+ LID=new THREE.Group();LID.position.set(6.65,1.672,0);K.add(LID);add(LID,BX(.5,.012,.5),gl,-.25,0,0).castShadow=false;[-1,1].forEach(q=>add(LID,BX(.5,.02,.02),gold,-.25,.008,q*.25));add(LID,BX(.02,.02,.5),gold,-.5,.008,0);add(LID,BX(.02,.02,.5),gold,0,.008,0);add(LID,SP(.022,12,10),gold,-.5,.03,0);
  add(K,BX(.05,.5,2.75),wood(2.75,.5),7.975,1.27,0);add(K,BX(.05,.04,2.75),gold,7.97,1.55,0);add(K,BX(.08,.14,2.9),mW,7.96,1.1,0);add(K,BX(2.75,.14,.08),mW,6.6,1.1,-1.36);add(K,BX(.12,.1,3),gold,8.04,3.45,0);
  [5.3,7.85].forEach(x=>{add(K,BX(.26,2.5,.26),stone(.26,2.5),x,2.2,-1.37);add(K,BX(.36,.14,.36),mS,x,1.07,-1.37);add(K,BX(.36,.12,.36),gold,x,3.38,-1.37)});
  [5.7,7.3].forEach(x=>add(K,BX(.22,.22,3),mW,x,3.3,0))}
+/* collier dynamique : chaîne à physique (Verlet) */
+const NKN=33,NKP=[],NKQ=[],NKR=[],NKM=[],NKL=[],NKG=[],NKV=new THREE.Group(),Xv=new THREE.Vector3(1,0,0),nkS=[new THREE.Quaternion(),new THREE.Quaternion().setFromAxisAngle(Xv,PI/2)],nkQd=new THREE.Quaternion(),nkD=new THREE.Vector3();K.add(NKV);
+for(let i=0;i<NKN;i++){const f=L(.55,2*PI-.55,i/(NKN-1));NKR.push(new THREE.Vector3(6.4-.1*Math.cos(f),1.36,.085*Math.sin(f)));NKP.push(NKR[i].clone());NKQ.push(NKR[i].clone());NKM.push(i===16?3:Math.abs(i-16)<4?1.8:1)}
+let nkLen=0;for(let i=0;i<NKN-1;i++)nkLen+=NKR[i].distanceTo(NKR[i+1]);nkLen/=NKN-1;
+for(let i=0;i<NKN-1;i++){const l=add(NKV,new THREE.TorusGeometry(.0072,.0022,6,10),gold);l.scale.x=1.5;NKL.push(l)}
+for(let i=1;i<NKN-1;i++){const u=i/(NKN-1),c=i===16,sz=.006+.01*Math.pow(Math.sin(PI*u),1.5);if(i%2===1||c){const gm=add(NKV,new THREE.OctahedronGeometry(c?.028:sz,0),gemM);gm.scale.set(c?.85:1,c?1.5:1.3,c?.85:1);NKG.push([i,gm,add(NKV,TR(c?.03:sz*1.15,.0022),gold),c])}}
+glow(NKV,0,0,0,.16,new THREE.Color(.6,.9,1.8));const nkGl=glows[glows.length-1],nkLt=new THREE.PointLight(0xaad4ff,.6,1.6);NKV.add(nkLt);
 const child=ppl({s:.6,top:0xf0ead8,bot:0x5a4a3a,hair:0x4a3020});K.add(child.root);
 const mother=ppl({s:.9,top:0xd8ccb4,dress:0x4a5a7a,apron:1,hair:0x2a1a10,bun:1,scarf:0xa84a4a});mother.root.position.set(-2.5,.8,.95);K.add(mother.root);
 /* ----- TITRE ----- */
@@ -227,14 +241,15 @@ const coins=[];for(let i=0;i<45;i++){const c=add(JW,CY(.04,.04,.008,16),gold,.25
 add(LT,BX(10,.2,8),wood(10,8),0,-.1,-1);add(LT,BX(10,4,.3),wood(10,4),0,2,-2.6);add(LT,BX(1.2,1.4,.05),new THREE.MeshBasicMaterial({color:new THREE.Color(.5,.8,1.5)}),-2.2,2,-2.42).castShadow=false;
 [-.6,.6].forEach(x=>add(LT,BX(.08,1.5,.1),mW,-2.2+x,2,-2.4));add(LT,BX(1.2,.05,.08),mW,-2.2,2,-2.4);
 add(LT,BX(2,.06,.9),wood(2,.9),0,.78,-.2);[-.9,.9].forEach(x=>[-.55,.15].forEach(z=>add(LT,BX(.07,.78,.07),mW,x,.39,z)));add(LT,BX(.9,.004,.55),MP(0x1a3a22,.5,{clearcoat:.3}),0,.812,-.2);
-add(LT,BX(.5,.05,.5),mW,0,.45,-.75);add(LT,BX(.5,.6,.05),mW,0,.8,-1);rug(LT,0,-.3,3.4,2.6);
+add(LT,BX(.5,.06,.5),mW,0,.43,-.74);add(LT,BX(.44,.045,.44),velvet(0x6a1620),0,.485,-.74);[-.22,.22].forEach(x=>[-.96,-.52].forEach(z=>add(LT,CY(.028,.022,.43,12),mW,x,.215,z)));[-.22,.22].forEach(x=>add(LT,BX(.045,.55,.045),mW,x,.72,-.96));add(LT,BX(.5,.07,.05),mW,0,1,-.96);add(LT,BX(.42,.2,.03),velvet(0x6a1620),0,.82,-.95);[-.14,.14].forEach(x=>add(LT,BX(.04,.3,.025),mW,x,.6,-.96));
+add(LT,BX(.52,.15,.32),mW,0,.085,-.38);add(LT,BX(.46,.04,.28),velvet(0x6a1620),0,.17,-.38);rug(LT,0,-.3,3.4,2.6);
 add(LT,BX(1.6,2.2,.4),wood(1.6,2.2),-4.1,1.1,-2.3);for(let r=0;r<4;r++)for(let b=0;b<9;b++)add(LT,BX(.12,.4,.28),M([0x6a1a1a,0x1a2a5a,0x2a4a2a,0x5a3a1a][(r+b)%4],.7),-4.7+b*.15,.35+r*.5,-2.2);
 art(LT,0,2.35,-2.42,.8,1,2);add(LT,BX(.5,.3,.35),M(0x4a2c14,.7),-.75,.96,-.2);add(LT,SP(.2,16,10),gold,-.75,1.1,-.2).scale.y=.4;
 candle(LT,.8,.81,-.5,6);amb(LT,0x8a90b0,0x302418,0x908090,2);const ll=new THREE.PointLight(0x7a98e0,8,9,2);ll.position.set(-2.2,2,-1.5);LT.add(ll);glow(LT,-.75,1.15,-.2,.9,new THREE.Color(1.5,1,.3));dust(LT,0,.3,-.5,6,3,4);
 const envM=new THREE.MeshStandardMaterial({map:ct(128,86,(c,W,H)=>{c.fillStyle='#efe4c8';c.fillRect(0,0,W,H);c.strokeStyle='rgba(120,90,50,.4)';c.beginPath();c.moveTo(0,0);c.lineTo(W/2,H*.55);c.lineTo(W,0);c.stroke();c.fillStyle='#3a2a1a';c.font='italic 22px Georgia';c.textAlign='center';c.fillText('À Maman',W/2,H*.8)}),roughness:.9});
 const envs=[];for(let i=0;i<16;i++){const e=add(LT,BX(.3,.012,.2),envM,.75,.812+i*.013,-.2);e.rotation.y=(Math.random()-.5)*.3;e.visible=false;envs.push(e)}
 const sheet=add(LT,BX(.3,.003,.22),M(0xf4ecd8,.95),0,.817,-.2),seal=add(LT,CY(.03,.03,.01,18),MP(0xaa1010,.25,{clearcoat:1}),0,0,0),bill=add(LT,BX(.12,.004,.06),M(0xd9d0a8,.9),0,0,0),flyEnv=add(LT,BX(.3,.012,.2),envM,0,0,0);
-const quill=new THREE.Group();child.hands[1].add(quill);add(quill,CY(.007,.003,.3,6),M(0xf0eee6,.7),0,-.15,0);add(quill,SP(.025,10,8),M(0xf6f4ee,.9),0,.07,0).scale.set(.35,3.2,.12);quill.visible=false;
+const quill=new THREE.Group();child.hands[0].add(quill);add(quill,CY(.007,.003,.3,6),M(0xf0eee6,.7),0,-.15,0);add(quill,SP(.025,10,8),M(0xf6f4ee,.9),0,.07,0).scale.set(.35,3.2,.12);quill.visible=false;
 /* ----- SALLE À MANGER ----- */
 add(TB,BX(14,.2,10),tile(14,10),0,-.1,0);add(TB,BX(14,5,.3),stone(14,5),0,2.5,-2.6);add(TB,BX(3,2.4,.05),M(0x6a1620,1),0,2.2,-2.4);
 add(TB,BX(2.4,.08,1.1),mW,0,.78,0);[-1,1].forEach(x=>[-.4,.4].forEach(z=>add(TB,BX(.08,.75,.08),mW,x,.37,z)));add(TB,BX(2.55,.015,1.25),M(0xf0ebe0,.95),0,.825,0);[-1,1].forEach(z=>add(TB,BX(2.55,.4,.015),M(0xf0ebe0,.95),0,.62,z*.62));
@@ -304,51 +319,87 @@ function voice(n,txt,who,ms=2500){sub(txt,ms);const a=clip(n);try{if(!a._s){a._s
 /* ================= CHORÉGRAPHIE ================= */
 const V=new THREE.Vector3(),own=(g,o)=>{if(o.parent!==g)g.add(o)},yrEl=$('year'),fade=$('fade');
 const T1=22,T2=34,T3=46,T4=60,END=69;
+/* ---- IK des bras (le bras atteint un point du monde) + chaîne du collier ---- */
+const H0=new THREE.Vector3(0,-.07,0),_w=new THREE.Vector3(),_e=new THREE.Vector3(),vK=new THREE.Vector3(),vB=new THREE.Vector3(),vL=new THREE.Vector3();let FDT=0;
+function reach(c,i,G,w=1,ey=-9){const s=c.sh[i],e=c.el[i],h=c.hands[i];c.ik=c.ik||{};
+ const base=[s.rotation.x,s.rotation.y,s.rotation.z,e.rotation.x],lo=[-2.7,-1,-1,-2.5],hi=[.5,1,1,0];
+ let P=c.ik[i];if(!P||Math.abs(clock-(c.ikT||-9))>.35)P=base.slice();c.ik[i]=P;c.ikT=clock;
+ const ev2=()=>{s.rotation.set(P[0],P[1],P[2]);e.rotation.x=P[3];s.updateMatrixWorld(true);const d=_w.copy(H0).applyMatrix4(h.matrixWorld).distanceToSquared(G);_e.setFromMatrixPosition(e.matrixWorld);const q=Math.max(0,ey-_e.y);return d+q*q*3};
+ let b=ev2(),st=.15;for(let it=0;it<70&&st>.003&&b>1e-7;it++){let imp=false;for(let j=0;j<4&&!imp;j++)for(const d of[st,-st]){const o=P[j];P[j]=cl(o+d,lo[j],hi[j]);const v=ev2();if(v<b){b=v;imp=true;break}P[j]=o}if(!imp)st*=.5}
+ if(w<1){s.rotation.set(L(base[0],P[0],w),L(base[1],P[1],w),L(base[2],P[2],w));e.rotation.x=L(base[3],P[3],w);s.updateMatrixWorld(true)}else ev2()}
+const nkH=new THREE.Vector3(),nkX=new THREE.Vector3();let nkInit=false;
+function nkMesh(){for(let i=0;i<NKN-1;i++){const a=NKP[i],b=NKP[i+1],l=NKL[i];l.position.set((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);nkD.subVectors(b,a);if(nkD.lengthSq()>1e-10){nkD.normalize();nkQd.setFromUnitVectors(Xv,nkD);l.quaternion.copy(nkQd).multiply(nkS[i%2])}}
+ NKG.forEach(([i,gm,cr,c])=>{gm.position.copy(NKP[i]);if(c)gm.position.y+=.02;cr.position.copy(gm.position);cr.rotation.x=PI/2});nkGl.position.copy(NKP[16]);nkLt.position.copy(NKP[16])}
+function neck(t,dt){const hd=child.hands[1];
+ if(t<14.9){NKP.forEach((p,i)=>{p.copy(NKR[i]);NKQ[i].copy(NKR[i])});nkInit=false;nkMesh();return}
+ hd.updateMatrixWorld(true);nkH.copy(H0).applyMatrix4(hd.matrixWorld);nkX.set(1,0,0).transformDirection(hd.matrixWorld).multiplyScalar(.012);
+ if(!nkInit){const off=nkH.clone().sub(NKR[0]);NKR.forEach((r,i)=>{NKP[i].copy(r).add(off);NKQ[i].copy(NKP[i])});nkInit=true}
+ const st=Math.min(4,Math.round(dt*90));
+ for(let n=0;n<st;n++){
+  for(let i=1;i<NKN-1;i++){const p=NKP[i],q=NKQ[i],vx=(p.x-q.x)*.985,vy=(p.y-q.y)*.985,vz=(p.z-q.z)*.985;q.copy(p);p.x+=vx;p.y+=vy-.00068;p.z+=vz}
+  NKP[0].copy(nkH).sub(nkX);NKP[NKN-1].copy(nkH).add(nkX);
+  for(let it=0;it<14;it++){for(let i=0;i<NKN-1;i++){const a=NKP[i],b=NKP[i+1],d=a.distanceTo(b)||1e-6,df=(d-nkLen)/d,wa=i===0?0:1/NKM[i],wb=i+1===NKN-1?0:1/NKM[i+1],ws=wa+wb;if(!ws)continue;const dx=(b.x-a.x)*df,dy=(b.y-a.y)*df,dz=(b.z-a.z)*df;a.x+=dx*wa/ws;a.y+=dy*wa/ws;a.z+=dz*wa/ws;b.x-=dx*wb/ws;b.y-=dy*wb/ws;b.z-=dz*wb/ws}
+   NKP[0].copy(nkH).sub(nkX);NKP[NKN-1].copy(nkH).add(nkX)}
+  for(let i=1;i<NKN-1;i++){const p=NKP[i],fy=Math.abs(p.x-6.4)<.24&&Math.abs(p.z)<.24?1.358:p.x>3&&p.x<5.5?1.09:p.x>=5.5?1.04:.02;if(p.y<fy)p.y=fy}}
+ nkMesh()}
 /* enfant dans la cuisine : [t,x,z,y,yaw,pitch,marche] */
-const KEYS=[[0,-2.2,-2.3,.52,PI,0,0],[3,-2.2,-2.3,.52,PI,0,1],[6,2.2,0,.52,PI/2,0,0],[7.5,2.2,0,.52,PI/2,0,0],[8.3,3.2,0,1.32,PI/2,1.35,1],[13,5.8,0,1.32,PI/2,1.35,0],[14.5,5.8,0,1.32,PI/2,.45,0],[15.3,5.8,0,1.32,-PI/2,1.35,1],[19,3.2,0,1.32,-PI/2,1.35,0],[20,2.4,0,.52,-PI/2,0,1],[22,2.4,3.4,.52,0,0,0]];
+const KEYS=[[0,-2.2,-2.3,.52,PI,0,0],[3,-2.2,-2.3,.52,PI,0,1],[6,2.2,0,.52,PI/2,0,0],[7.5,2.2,0,.52,PI/2,0,0],[8.3,3.2,0,1.32,PI/2,1.35,1],[13,5.8,0,1.32,PI/2,1.35,0],[13.9,5.8,0,1.32,PI/2,.45,0],[16.1,5.8,0,1.32,PI/2,.45,0],[16.9,5.8,0,1.32,-PI/2,1.35,1],[19.6,3.2,0,1.32,-PI/2,1.35,0],[20.4,2.4,0,.52,-PI/2,0,1],[22,2.4,3.4,.52,0,0,0]];
 function cs(t){let i=0;while(i<KEYS.length-2&&t>=KEYS[i+1][0])i++;const a=KEYS[i],b=KEYS[i+1],u=sm(k(t,a[0],b[0]));return{x:L(a[1],b[1],u),z:L(a[2],b[2],u),y:L(a[3],b[3],u),yaw:L(a[4],b[4],u),pit:L(a[5],b[5],u),w:a[6]}}
 const hold=s=>[s.x+Math.sin(s.yaw)*.45,.93,s.z+Math.cos(s.yaw)*.45];
 function kitchen(t){const s=cs(t),c=child;own(K,c.root);c.root.position.set(s.x,s.y,s.z);c.root.rotation.y=s.yaw;
- if(s.pit>.9)crawl(c,s.pit,s.w||(t>8.3&&t<13||t>15.3&&t<19?1:0));else if(s.pit>.2)crawl(c,s.pit,0);else stand(c,s.w);
+ if(s.pit>.9)crawl(c,s.pit,s.w||(t>8.3&&t<13||t>16.9&&t<19.6?1:0));else if(s.pit>.2)crawl(c,s.pit,0);else stand(c,s.w);
  if(t>.1&&t<3){c.sh.forEach((q,i)=>q.rotation.set(t<1.5?-1.3:-2.1,0,i?.35:-.35));c.el.forEach(e=>e.rotation.x=-.5);c.head.rotation.x=.5;c.hands.forEach((h,i)=>h.rotation.y=Math.sin(t*9+i*3)*.8)}else c.hands.forEach(h=>h.rotation.y=0);
  if(t>=3&&t<8){c.sh.forEach(q=>q.rotation.x=-1.1);c.el.forEach(e=>e.rotation.x=-.8)}
  if(t>=6&&t<6.8){c.sh[1].rotation.x=-2.3;c.el[1].rotation.x=-.2}
  HT.rotation.z=-1.5*sm(k(t,6,6.8));
- if(t>=13&&t<14.6){c.sh[1].rotation.x=-2.1-s.pit;c.el[1].rotation.x=-.3}
  face(c);
  const sc=(P,t0,d)=>P.screws.forEach((v,i)=>{const p=k(t,t0+i*d,t0+i*d+d);v.rotation.y=p*22;v.position.y=p*.1});sc(A,.1,.6);sc(B,1.5,.75);
  const h=hold(s),hh=t<6?h:hold(cs(6)),ua=sm(k(t,6.8,8)),arc=Math.sin(PI*ua)*.3,yw=t<6?s.yaw:PI/2;
  if(t<3)A.position.set(-2.2,.75,-2.8);else if(t<6.8)A.position.set(...hh);else A.position.set(L(hh[0],4.3,ua),L(hh[1],1.06,ua)+arc,L(hh[2],-.2,ua));
  if(t<3)B.position.set(-2.2,1.15,-2.8);else if(t<6.8)B.position.set(hh[0],hh[1]+.08,hh[2]);else B.position.set(L(hh[0],4.3,ua),L(hh[1]+.08,1.06,ua)+arc,L(hh[2],.2,ua));
  A.rotation.y=B.rotation.y=t<3?0:t<6.8?yw:L(PI/2,0,ua);
- NK.rotation.y=t*.8;NK.visible=true;if(t>=13&&t<22){c.root.updateMatrixWorld(true);c.hands[1].getWorldPosition(V);NK.position.copy(V)}else NK.position.set(6.4,1.5,0);
+ NK.visible=false;fing(c.hands[0],.22,.2);fing(c.hands[1],.22,.2);c.root.updateMatrixWorld(true);
+ const th=-1.05*sm(k(t,14,14.7));LID.rotation.z=th;const fz=sm(k(t,14.2,14.8));FP.scale.y=L(1,.05,fz);FP.position.y=1.32+.17*FP.scale.y;
+ const wR=sm(k(t,13.6,14))*(1-sm(k(t,14.9,15.4)));
+ if(wR>0){vK.set(6.65-.5*Math.cos(th),1.66-.5*Math.sin(th)+.04,0);reach(c,0,vK,wR,1.15);fing(c.hands[0],.8*wR+.22*(1-wR),.5*wR)}
+ const wL=sm(k(t,14.2,14.6));
+ if(wL>0){c.body.localToWorld(vB.set(.22,.62,.12));vL.set(6.3,1.375,0).lerp(vB,sm(k(t,15,15.6)));reach(c,1,vL,wL,1.15);fing(c.hands[1],.9*wL+.22*(1-wL),.7*wL)}
+ neck(t,FDT);
  stand(mother,0);mother.body.rotation.x=.2;mother.head.rotation.x=.3;mother.sh.forEach((q,i)=>q.rotation.set(-1.1+Math.sin(t*3+i*PI)*.18,0,i?.15:-.15));mother.el.forEach(e=>e.rotation.x=-.9);face(mother)}
-function jeweler(t){const u=t-T1;own(JW,child.root);own(JW,NK);const c=child,j=jw,go=sm(k(u,8.4,10));
+function jeweler(t){const u=t-T1;fing(child.hands[0],.22,.2);fing(child.hands[1],.22,.2);own(JW,child.root);own(JW,NK);const c=child,j=jw,go=sm(k(u,8.4,10));
  c.root.position.set(0,.52,L(.8,3,go));c.root.rotation.y=L(PI,0,sm(k(u,8.2,8.8)));c.root.scale.setScalar(.6);stand(c,go>0?1:0);if(go===0)c.sh.forEach(s=>s.rotation.x=-L(1.2,2.2,1-sm(k(u,0,1.5))));face(c);
  const ex=sm(k(u,2,3));stand(j,0);j.body.rotation.x=.18*ex;j.sh.forEach(s=>s.rotation.x=-ex);j.el.forEach(e=>e.rotation.x=-.9*ex-.2);j.head.rotation.x=.3*ex;face(j,0,u>3.2&&u<5?.5:0,(u>3.5&&u<4.5)||(u>6.3&&u<7.5)?1:0);
  NK.visible=u<8.4;if(u<1.8){c.root.updateMatrixWorld(true);c.hands[1].getWorldPosition(V);NK.position.copy(V).lerp(V.set(0,.84,.42),sm(k(u,1,1.8)));NK.rotation.set(0,u,0)}else if(u<7.4){NK.position.set(0,.84,.42);NK.rotation.set(-PI/2,0,u*.3)}else{NK.position.set(0,.84,.42).lerp(V.set(0,1.2,-.4),sm(k(u,7.4,8.3)));NK.rotation.set(0,0,0)}
  const m=u<7.8?k(u,6.3,7.3):1-k(u,7.8,9);coins.forEach((q,i)=>q.visible=i<45*m)}
-function letters(t){const u=t-T2;own(LT,child.root);const c=child,idx=Math.min(15,Math.floor(u/.75)),p=u/.75-Math.floor(u/.75);
- c.root.scale.setScalar(L(.62,.92,Math.min(u/12,1)));c.root.position.set(0,.5,-.75);c.root.rotation.y=0;sit(c,.26);c.head.rotation.x=.35;face(c);quill.visible=true;quill.rotation.x=-.6;
- c.sh[1].rotation.set(-1.05-Math.sin(p*40)*.05,0,.15-p*.2);c.el[1].rotation.x=-.7+Math.sin(p*60)*.05;c.sh[0].rotation.set(-.9-.3*Math.sin(PI*p),0,-.1);
- sheet.visible=p<.5;seal.visible=p>.55;seal.position.set(.0,.83,-.2);bill.visible=p>.15&&p<.5;bill.position.set(L(-.75,0,k(p,.15,.5)),.84,-.2);
+const LL=new THREE.Vector3(),LP=new THREE.Vector3(),LG=new THREE.Vector3(),LB=new THREE.Vector3(),LD=new THREE.Vector3(),QH=new THREE.Quaternion(),QW=new THREE.Quaternion(),DN=new THREE.Vector3(0,-1,0);
+function letters(t){const u=t-T2,NL=8,D=12/NL,idx=Math.min(NL-1,Math.floor(u/D)),p=Math.min(1,u/D-idx),c=child;own(LT,c.root);
+ const s=L(.7,.95,Math.min((idx+sm(k(p,.6,1)))/NL,1));c.root.scale.setScalar(s);c.root.position.set(0,.497+.135*s,-.74);c.root.rotation.y=0;
+ sit(c,.34);c.head.rotation.x=.45;face(c);c.root.updateMatrixWorld(true);
+ const lift=sm(k(p,.5,.6))*(1-sm(k(p,.9,1)));
+ LP.set(L(-.1,.12,k(p,0,.5))+Math.sin(p*60)*.01*(1-lift),.822+lift*.09,-.25+Math.sin(p*23)*.025*(1-lift));
+ LD.set(.25,-.55,.8).normalize();LG.copy(LP).addScaledVector(LD,-.18*s);
+ reach(c,0,LG,1,.85);LL.set(.2,.835,-.3);reach(c,1,LL,1,.85);
+ fing(c.hands[0],.95,.9);fing(c.hands[1],.3,.3);
+ const hq=c.hands[0];if(quill.parent!==hq)hq.add(quill);quill.visible=true;hq.updateMatrixWorld(true);
+ LB.copy(LG).addScaledVector(LD,-.12*s);hq.worldToLocal(LB);quill.position.copy(LB);hq.getWorldQuaternion(QH);QW.setFromUnitVectors(DN,LD);quill.quaternion.copy(QH.invert()).multiply(QW);
+ sheet.visible=p<.5;seal.visible=p>.55;seal.position.set(0,.83,-.2);bill.visible=p>.15&&p<.5;bill.position.set(L(-.75,0,k(p,.15,.5)),.84,-.2);
  flyEnv.visible=p>=.5;flyEnv.position.set(L(0,.75,sm(k(p,.55,1))),.82+Math.sin(PI*k(p,.55,1))*.1,-.2);envs.forEach((e,i)=>e.visible=i<idx);
- yrEl.textContent=1885+Math.min(7,Math.floor(u/1.7));yrEl.style.opacity=k(t,T2+.3,T2+1)*(1-k(t,T3-1.3,T3-.2))}
+ yrEl.textContent=1885+idx;yrEl.style.opacity=k(t,T2+.3,T2+1)*(1-k(t,T3-1.3,T3-.2))}
 function table(q){stand(mother,0);const e=sm(k(q,46-T3+1,48-T3+1));face(count,e,0,(q>1&&q<2.6)||(q>4.4&&q<6.6)?1:0);face(contessa,0);face(chev,0,0,q>8&&q<8.9?1:0);chev.body.rotation.x=q>9&&q<11?Math.sin(q*22)*.05:0;count.head.rotation.x=e*.1}
 function board(q){reveal.forEach(r=>{const u=sm(k(q,r.t,r.t+.4));r.o.visible=u>0;r.o.scale.setScalar(.4+.6*u)});const u=k(q,7,7.25);stamp.visible=u>0;stamp.scale.setScalar(L(3,1,u));bdL.position.x=Math.sin(q*.7)*.5}
 /* caméras : [début, fin, pos A, pos B, cible A, cible B] */
-const CK=[[0,1,[-1,1.8,2.6],[-1.2,1.6,1.8],[-1.8,.9,-2.5],[-1.8,.9,-2.5]],[1,4.2,[-1.3,1.15,-1.1],[-1.6,1.1,-1.5],[-2.2,.95,-2.6],[-2.2,.95,-2.6]],[4.2,8.2,[-.5,1.7,1.8],[2,1.5,2.8],[.5,.6,-1],[2.8,.8,0]],[8.2,10,[1.4,1.5,1.6],[2.4,1.35,1.3],[2.6,1.1,0],[3.6,1.2,0]],[10,13,[5,1.6,1.8],[4.6,1.5,1.5],[3.8,1.2,0],[5,1.2,0]],[13,15.3,[6.3,1.5,1.5],[6.2,1.45,1.2],[6.3,1.3,0],[6.3,1.3,0]],[15.3,20,[5.5,2.2,3.5],[3.5,1.7,3.3],[4.5,1.1,0],[3.2,1,0]],[20,22,[.3,1.5,3.8],[.9,1.4,3.9],[2,.5,.8],[2.3,.5,2.4]]];
+const CK=[[0,1,[-1,1.8,2.6],[-1.2,1.6,1.8],[-1.8,.9,-2.5],[-1.8,.9,-2.5]],[1,4.2,[-1.3,1.15,-1.1],[-1.6,1.1,-1.5],[-2.2,.95,-2.6],[-2.2,.95,-2.6]],[4.2,8.2,[-.5,1.7,1.8],[2,1.5,2.8],[.5,.6,-1],[2.8,.8,0]],[8.2,10,[1.4,1.5,1.6],[2.4,1.35,1.3],[2.6,1.1,0],[3.6,1.2,0]],[10,13,[5,1.6,1.8],[4.6,1.5,1.5],[3.8,1.2,0],[5,1.2,0]],[13,14.2,[6,1.75,1.6],[6.15,1.7,1.2],[6.3,1.5,0],[6.4,1.5,0]],[14.2,16.1,[6.2,1.9,1.1],[6.5,1.85,.9],[6.35,1.5,0],[6.3,1.55,0]],[16.1,20.4,[5.5,2.2,3.5],[3.5,1.7,3.3],[4.5,1.1,0],[3.2,1,0]],[20.4,22,[.3,1.5,3.8],[.9,1.4,3.9],[2,.5,.8],[2.3,.5,2.4]]];
 const CJ=[[0,5,[-.9,1.35,2.2],[-.6,1.25,1.7],[0,1,.3],[0,1.05,.2]],[5,8,[.9,1.3,1.4],[.5,1.25,1.1],[0,1.15,-.2],[0,1.1,.1]],[8,12.2,[0,1.2,2.3],[0,1.1,1.7],[0,1,.4],[0,.95,.4]]];
-const CL=[[0,7,[.9,1.55,2.7],[.4,1.45,2.2],[0,1,-.4],[0,1,-.4]],[7,12.2,[-.4,1.35,1.8],[0,1.25,1.5],[0,.95,-.4],[.2,.92,-.3]]];
+const CL=[[0,6,[1.4,1.5,1.9],[1,1.35,1.5],[-.05,.95,-.5],[-.05,.9,-.4]],[6,12.2,[.7,1.7,2],[.2,1.45,1.6],[-.05,.9,-.4],[-.05,.88,-.3]]];
 const CT=[[0,8,[0,1.45,3.2],[-.2,1.3,2.3],[0,1,-.8],[-.2,1.1,-.8]],[8,14.2,[-.55,1.35,.6],[-.55,1.32,.1],[-.55,1.3,-.95],[-.55,1.28,-.95]]];
 const CB=[[0,9,[0,0,12],[0,0,6.8],[0,0,0],[0,0,0]]];
 function camAt(t,Ar){const s=Ar.find(a=>t>=a[0]&&t<a[1])||Ar[Ar.length-1],u=sm(k(t,s[0],s[1]));cam.position.set(...s[2].map((v,i)=>L(v,s[3][i],u)));cam.position.y+=Math.sin(t*1.3)*.008;cam.position.x+=Math.sin(t*.9)*.004;cam.lookAt(...s[4].map((v,i)=>L(v,s[5][i],u)));cam.rotateZ(Math.sin(t*.7)*.006)}
 /* événements sonores / voix */
 const E=[],ev=(t,f)=>E.push([t,f]);
 ev(.1,SFX.screw);ev(1.5,SFX.screw);ev(3,SFX.wood);ev(6.1,SFX.creak);ev(6.9,()=>SFX.wood(.7));ev(8,SFX.wood);for(let t=3.2;t<6;t+=.38)ev(t,SFX.step);for(let t=20;t<22;t+=.38)ev(t,SFX.step);
-ev(8.4,SFX.creak);for(let t=8.6;t<13;t+=.62){ev(t,SFX.hand);ev(t+.3,SFX.hand)}for(let t=15.4;t<19;t+=.45){ev(t,SFX.hand);ev(t+.22,SFX.hand)}ev(13.6,SFX.gems);ev(14.2,SFX.cloth);
+ev(8.4,SFX.creak);for(let t=8.6;t<13;t+=.62){ev(t,SFX.hand);ev(t+.3,SFX.hand)}for(let t=17;t<19.6;t+=.45){ev(t,SFX.hand);ev(t+.22,SFX.hand)}ev(14,SFX.creak);ev(14.7,SFX.gems);ev(15.2,SFX.cloth);
 ev(T1+3.4,()=>voice('bijoutier1.mp4','Mon Dieu…','jw',1800));ev(T1+6.3,()=>voice('bijoutier2.mp4','Tiens, mon petit.','jw',2000));for(let i=0;i<20;i++)ev(T1+6.4+i*.05,SFX.coin);for(let i=0;i<8;i++)ev(T1+8+i*.1,SFX.coin);
-for(let i=0;i<16;i++){ev(T2+i*.75+.06,SFX.quill);ev(T2+i*.75+.4,SFX.paper);ev(T2+i*.75+.5,SFX.seal)}
+for(let i=0;i<8;i++){const b=T2+i*1.5;[.1,.35,.6].forEach(d=>ev(b+d,SFX.quill));ev(b+.8,SFX.seal);ev(b+.9,SFX.paper)}
 ev(T3+1,()=>voice('compte1.mp4','Le chevalier Floriani…','ct'));ev(T3+4.4,()=>voice('compte2.mp4','Ce petit avait tendu une main','ct'));ev(T3+8,()=>voice('chevalier.mp4','Deux mains !','ch',1500));ev(T3+8.9,SFX.laugh);
 for(let t=T4+3.4;t<T4+6;t+=.4)ev(t,SFX.paper);ev(T4+7,SFX.thud);E.sort((a,b)=>a[0]-b[0]);
 
@@ -357,7 +408,7 @@ let clock=0,last=0,running=false;
 let FPV=false;const QQ=new THREE.Quaternion(),FF=new THREE.Vector3();
 function fpCam(){child.root.updateMatrixWorld(true);child.head.localToWorld(cam.position.set(0,.17,.1));child.head.getWorldQuaternion(QQ);FF.set(0,0,1).applyQuaternion(QQ);cam.lookAt(cam.position.x+FF.x,cam.position.y+FF.y,cam.position.z+FF.z)}
 const cm=(t,Ar)=>FPV?fpCam():camAt(t,Ar);
-function frame(t,dt){let f=0;setT(t);const fpOn=FPV&&t<T3,fv=fpOn?78:42;if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}child.head.visible=!fpOn;TG.visible=false;K.visible=t<T1;JW.visible=t>=T1&&t<T2;LT.visible=t>=T2&&t<T3;TB.visible=t>=T3&&t<T4;BD.visible=t>=T4;
+function frame(t,dt){let f=0;FDT=dt;setT(t);const fpOn=FPV&&t<T3,fv=fpOn?78:42;if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}child.head.visible=!fpOn;TG.visible=false;K.visible=t<T1;JW.visible=t>=T1&&t<T2;LT.visible=t>=T2&&t<T3;TB.visible=t>=T3&&t<T4;BD.visible=t>=T4;
  if(t<T1){kitchen(t);cm(t,CK);f=Math.max(1-k(t,.2,1.8),k(t,T1-1.5,T1-.1))}
  else if(t<T2){setT(t-T1);jeweler(t);cm(t-T1,CJ);f=Math.max(1-k(t,T1+.2,T1+1.7),k(t,T2-1.5,T2-.1))}
  else if(t<T3){setT(t-T2);letters(t);cm(t-T2,CL);f=Math.max(1-k(t,T2+.2,T2+1.6),k(t,T3-1.5,T3-.1))}
@@ -371,7 +422,7 @@ function frame(t,dt){let f=0;setT(t);const fpOn=FPV&&t<T3,fv=fpOn?78:42;if(cam.f
  const ml=t<.3?0:(.5+.2*k(t,T4-2,T4+4))*(1-k(t,END-2,END));mg.gain.setTargetAtTime(ml*1.1,AC.currentTime,.3);MG.gain.setTargetAtTime(ml*.45,AC.currentTime,.3)}
 /* ================= LECTEUR : clic droit = pause + barre de temps ; pierre.mp4 ================= */
 let paused=false,was=[],drag=false,MUS=null,musErr=false;const EV=E.slice();
-const PV=$('pv'),PW=[[9,4],[15.4,4]];let pvOk=true;PV.addEventListener('error',()=>{pvOk=false});
+const PV=$('pv'),PW=[[9,4],[16.9,3.5]];let pvOk=true;PV.addEventListener('error',()=>{pvOk=false});
 const fm=t=>{t=Math.max(0,Math.floor(t));return(t/60|0)+':'+String(t%60).padStart(2,'0')};
 function setPaused(p){if(p===paused||!running)return;paused=p;try{if(p){AC.suspend();was=Object.values(CLIPS).filter(a=>!a.paused&&!a.ended);was.forEach(a=>a.pause());speechSynthesis.pause()}else{AC.resume();was.forEach(a=>a.play().catch(()=>{}));was=[];speechSynthesis.resume()}}catch(e){}}
 function seek(t){t=cl(t,0,END-.05);clock=t;try{speechSynthesis.cancel()}catch(e){}
