@@ -480,7 +480,7 @@ function standRig(rig,x,z,fd,ex=0,nod=0){const{root,model}=rig;
 const GLD=new GLTFLoader(),DR=new DRACOLoader();DR.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/');GLD.setDRACOLoader(DR);GLD.setMeshoptDecoder(MeshoptDecoder);
 function loadRig(url,H,cb){try{GLD.load(url,g=>{try{cb(mkRig(g.scene,H))}catch(e){console.warn('modèle inutilisable :',url,e.message)}},undefined,()=>console.warn('modèle introuvable :',url))}catch(e){console.warn(url,e)}}
 loadRig('compte.glb',1.7,r=>{GLB.count=r;TB.add(r.root);count.root.visible=false});
-loadRig('comptesse.glb',1.62,r=>{GLB.contessa=r;TB.add(r.root);contessa.root.visible=false});
+loadRig('comtesse.glb',1.62,r=>{GLB.contessa=r;TB.add(r.root);contessa.root.visible=false});
 loadRig('bijoutier.glb',1.7,r=>{GLB.jw=r;JW.add(r.root);jw.root.visible=false});
 loadRig('chevalier.glb',1.72,r=>{GLB.chev=r;TB.add(r.root);chev.root.visible=false});
 const FWD=V3(0,0,1),BWD=V3(0,0,-1);
