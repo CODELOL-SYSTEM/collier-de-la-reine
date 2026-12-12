@@ -347,9 +347,9 @@ function camAt(t,Ar){const s=Ar.find(a=>t>=a[0]&&t<a[1])||Ar[Ar.length-1],u=sm(k
 const E=[],ev=(t,f)=>E.push([t,f]);
 ev(.1,SFX.screw);ev(1.5,SFX.screw);ev(3,SFX.wood);ev(6.1,SFX.creak);ev(6.9,()=>SFX.wood(.7));ev(8,SFX.wood);for(let t=3.2;t<6;t+=.38)ev(t,SFX.step);for(let t=20;t<22;t+=.38)ev(t,SFX.step);
 ev(8.4,SFX.creak);for(let t=8.6;t<13;t+=.62){ev(t,SFX.hand);ev(t+.3,SFX.hand)}for(let t=15.4;t<19;t+=.45){ev(t,SFX.hand);ev(t+.22,SFX.hand)}ev(13.6,SFX.gems);ev(14.2,SFX.cloth);
-ev(T1+3.4,()=>voice('bijoutier1.mp4.mp3','Mon Dieu…','jw',1800));ev(T1+6.3,()=>voice('bijoutier2.mp4.mp3','Tiens, mon petit.','jw',2000));for(let i=0;i<20;i++)ev(T1+6.4+i*.05,SFX.coin);for(let i=0;i<8;i++)ev(T1+8+i*.1,SFX.coin);
+ev(T1+3.4,()=>voice('bijoutier1.mp4','Mon Dieu…','jw',1800));ev(T1+6.3,()=>voice('bijoutier2.mp4','Tiens, mon petit.','jw',2000));for(let i=0;i<20;i++)ev(T1+6.4+i*.05,SFX.coin);for(let i=0;i<8;i++)ev(T1+8+i*.1,SFX.coin);
 for(let i=0;i<16;i++){ev(T2+i*.75+.06,SFX.quill);ev(T2+i*.75+.4,SFX.paper);ev(T2+i*.75+.5,SFX.seal)}
-ev(T3+1,()=>voice('compte1.mp4.mp3','Le chevalier Floriani…','ct'));ev(T3+4.4,()=>voice('compte2.mp4.mp3','Ce petit avait tendu une main','ct'));ev(T3+8,()=>voice('chevalier.mp4.mp3','Deux mains !','ch',1500));ev(T3+8.9,SFX.laugh);
+ev(T3+1,()=>voice('compte1.mp4','Le chevalier Floriani…','ct'));ev(T3+4.4,()=>voice('compte2.mp4','Ce petit avait tendu une main','ct'));ev(T3+8,()=>voice('chevalier.mp4','Deux mains !','ch',1500));ev(T3+8.9,SFX.laugh);
 for(let t=T4+3.4;t<T4+6;t+=.4)ev(t,SFX.paper);ev(T4+7,SFX.thud);E.sort((a,b)=>a[0]-b[0]);
 
 /* ================= BOUCLE ================= */
@@ -382,6 +382,7 @@ function pvSync(){const i=PW.findIndex(w=>clock>=w[0]&&clock<w[0]+w[1]);
  const u=clock-PW[i][0];if(PV.style.display!=='block'){PV.style.display='block';PV.currentTime=u}else if(Math.abs(PV.currentTime-u)>.4)PV.currentTime=u;
  if(paused)PV.pause();else if(PV.paused&&!PV.ended)PV.play().catch(()=>{})}
 function uiSync(){$('pl').style.display=paused?'flex':'none';$('pb').style.display=paused?'none':'block';$('pp').textContent=paused?'▶':'⏸';if(!drag)$('seek').value=clock;$('tm').textContent=fm(clock)+' / '+fm(END)}
+let startAt=0;addEventListener('click',x=>{if(!running||performance.now()-startAt<600)return;const t=x.target;if(t.closest&&(t.closest('#pl')||t.closest('#pb')))return;setPaused(!paused)});
 $('seek').max=END;$('seek').addEventListener('input',e=>seek(+e.target.value));$('seek').addEventListener('pointerdown',()=>{drag=true});addEventListener('pointerup',()=>{drag=false});$('pp').onclick=()=>setPaused(!paused);$('pb').onclick=()=>setPaused(true);
 function loop(now){if(!running)return;requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.1);last=now;
  if(!paused){clock+=dt;while(E.length&&E[0][0]<=clock)E.shift()[1]()}
@@ -395,7 +396,7 @@ function finish(){running=false;clearInterval(musicTimer);speechSynthesis.cancel
  if(e==='keydown'){x.preventDefault();if(x.repeat)return;if(x.code==='Space')setPaused(!paused);else if(x.key==='ArrowRight')seek(clock+5);else if(x.key==='ArrowLeft')seek(clock-5);return}
  if(inPl)return;x.preventDefault()},{passive:false}));
 setTimeout(()=>{R.compile(scene,cam);$('load').style.display='none';fade.style.opacity=0;$('start').style.display='flex';requestAnimationFrame(titleLoop)},50);
-const begin=fp=>{FPV=fp;aInit();['bijoutier1.mp4.mp3','bijoutier2.mp4.mp3','compte1.mp4.mp3','compte2.mp4.mp3','chevalier.mp4.mp3'].forEach(n=>clip(n).load());
- const mu=clip('musique.mp4.mp4');try{if(!mu._s){mu._s=AC.createMediaElementSource(mu);mu._s.connect(MG)}}catch(e){}mu.currentTime=0;MUS=mu;PV.load();mu.addEventListener('error',()=>{musErr=true;startSynth()},{once:true});{const pp=mu.play();if(pp&&pp.catch)pp.catch(()=>{musErr=true;startSynth()})}
-try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}$('start').remove();running=true;last=performance.now();requestAnimationFrame(loop)};
+const begin=fp=>{FPV=fp;aInit();['bijoutier1.mp4','bijoutier2.mp4','compte1.mp4','compte2.mp4','chevalier.mp4'].forEach(n=>clip(n).load());
+ const mu=clip('musique.mp4');try{if(!mu._s){mu._s=AC.createMediaElementSource(mu);mu._s.connect(MG)}}catch(e){}mu.currentTime=0;MUS=mu;PV.load();mu.addEventListener('error',()=>{musErr=true;startSynth()},{once:true});{const pp=mu.play();if(pp&&pp.catch)pp.catch(()=>{musErr=true;startSynth()})}
+try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}$('start').remove();running=true;last=startAt=performance.now();requestAnimationFrame(loop)};
 $('go').onclick=()=>begin(false);$('go2').onclick=()=>begin(true);
