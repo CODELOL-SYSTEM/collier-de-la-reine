@@ -257,7 +257,7 @@ function card(txt,x,y,w,h,rot,photo,t0){const g=new THREE.Group(),t=ct(256,Math.
   if(photo){const gr=c.createLinearGradient(0,0,0,H*.62);gr.addColorStop(0,'#8a8680');gr.addColorStop(1,'#4a4640');c.fillStyle=gr;c.fillRect(20,16,W-40,H*.62);c.fillStyle='#2a2622';c.beginPath();c.arc(W/2,H*.3,30,0,7);c.fill();c.beginPath();c.ellipse(W/2,H*.56,56,34,0,PI,0);c.fill()}
   c.fillStyle='#1a1410';c.font=`bold ${W/(txt.length>8?9:6)}px Georgia`;c.textAlign='center';c.fillText(txt,W/2,H-18)});
  add(g,BX(w,h,.02),new THREE.MeshStandardMaterial({map:t,roughness:.9}));add(g,SP(.07,14,10),MP(0xaa1111,.2,{clearcoat:1}),0,h/2-.12,.05);g.position.set(x,y,0);g.rotation.z=rot;BD.add(g);reveal.push({o:g,t:t0});return new THREE.Vector3(x,y+h/2-.12,.12)}
-const pR=card('RAOUL',0,0,2.4,3,.03,1,3.4),pC=card('COMTESSE BONNE',-5,2.2,2.2,2.6,-.06,1,4),pK=card('COMTE',5,2.2,2.2,2.6,.05,1,4.4),pH=card('HENRIETTE',-4.6,-3.2,2.2,2.6,.07,1,4.8),pL=card('COLLIER ?',4.6,-3,2.2,1.6,-.08,0,5.2),pF=card('CABINET',0,4.2,2,1.3,.02,0,5.6);
+const pR=card('RAOUL',0,-.3,2.6,3.2,.03,1,3.4),pC=card('COMTESSE BONNE',-3.4,1.3,2,2.4,-.06,1,4),pK=card('COMTE',3.4,1.3,2,2.4,.05,1,4.4),pH=card('HENRIETTE',-3.4,-1.4,2,2.4,.07,1,4.8),pL=card('COLLIER ?',3.4,-1.5,2,1.5,-.08,0,5.2),pF=card('CABINET',0,1.95,1.8,1,.02,0,5.6);
 const Yv=new THREE.Vector3(0,1,0);
 [[pR,pC],[pR,pK],[pR,pH],[pR,pL],[pR,pF],[pC,pK],[pH,pL]].forEach(([a,b],i)=>{const d=new THREE.Vector3().subVectors(b,a),m=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,d.length(),6),M(0xc01818,.5));m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(Yv,d.normalize());m.position.z+=.02;BD.add(m);reveal.push({o:m,t:6+i*.25})});
 const stamp=new THREE.Mesh(new THREE.PlaneGeometry(4,1.3),new THREE.MeshBasicMaterial({transparent:true,map:ct(512,160,(c,W,H)=>{c.strokeStyle=c.fillStyle='#c0141c';c.lineWidth=10;c.strokeRect(8,8,W-16,H-16);c.font='bold 100px Impact,sans-serif';c.textAlign='center';c.fillText('SUSPECT',W/2,H-38)})}));stamp.position.set(0,-.4,.2);stamp.rotation.z=-.22;stamp.visible=false;BD.add(stamp);
@@ -341,7 +341,7 @@ const CK=[[0,1,[-1,1.8,2.6],[-1.2,1.6,1.8],[-1.8,.9,-2.5],[-1.8,.9,-2.5]],[1,4.2
 const CJ=[[0,5,[-.9,1.35,2.2],[-.6,1.25,1.7],[0,1,.3],[0,1.05,.2]],[5,8,[.9,1.3,1.4],[.5,1.25,1.1],[0,1.15,-.2],[0,1.1,.1]],[8,12.2,[0,1.2,2.3],[0,1.1,1.7],[0,1,.4],[0,.95,.4]]];
 const CL=[[0,7,[.9,1.55,2.7],[.4,1.45,2.2],[0,1,-.4],[0,1,-.4]],[7,12.2,[-.4,1.35,1.8],[0,1.25,1.5],[0,.95,-.4],[.2,.92,-.3]]];
 const CT=[[0,8,[0,1.45,3.2],[-.2,1.3,2.3],[0,1,-.8],[-.2,1.1,-.8]],[8,14.2,[-.55,1.35,.6],[-.55,1.32,.1],[-.55,1.3,-.95],[-.55,1.28,-.95]]];
-const CB=[[0,8.2,[0,0,12],[0,0,4.2],[0,0,0],[0,0,0]]];
+const CB=[[0,9,[0,0,12],[0,0,6.8],[0,0,0],[0,0,0]]];
 function camAt(t,Ar){const s=Ar.find(a=>t>=a[0]&&t<a[1])||Ar[Ar.length-1],u=sm(k(t,s[0],s[1]));cam.position.set(...s[2].map((v,i)=>L(v,s[3][i],u)));cam.position.y+=Math.sin(t*1.3)*.008;cam.position.x+=Math.sin(t*.9)*.004;cam.lookAt(...s[4].map((v,i)=>L(v,s[5][i],u)));cam.rotateZ(Math.sin(t*.7)*.006)}
 /* événements sonores / voix */
 const E=[],ev=(t,f)=>E.push([t,f]);
