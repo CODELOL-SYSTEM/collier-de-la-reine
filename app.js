@@ -422,7 +422,7 @@ function frame(t,dt){let f=0;FDT=dt;setT(t);const fpOn=FPV&&t<T3,fv=fpOn?78:42;i
  else if(t<T3){setT(t-T2);letters(t);cm(t-T2,CL);f=Math.max(1-k(t,T2+.2,T2+1.6),k(t,T3-1.5,T3-.1))}
  else if(t<T4){const q=t-T3;setT(q);table(q);camAt(q,CT);f=Math.max(1-k(q,0,2),k(q,12.5,14))}
  else{const q=t-T4;setT(q);board(q);camAt(q,CB);f=Math.max(1-k(q,0,2),k(q,7.5,9))}
- if(t<T2||t>=T3)yrEl.style.opacity=0;fade.style.opacity=f;
+ if(GLB.kid&&t<T3)mirrorChild(GLB.kid);if(t<T2||t>=T3)yrEl.style.opacity=0;fade.style.opacity=f;
  flames.forEach((l,i)=>l.intensity=l.userData.b*(.85+Math.sin(t*13+i*2)*.08+Math.random()*.08));glows.forEach((s,i)=>{const g=.85+Math.sin(t*11+i*3)*.08+Math.random()*.08;s.scale.set(s.userData.s*g,s.userData.s*g,1)});
  fireC.forEach((m,i)=>m.scale.set(1+Math.sin(t*9+i)*.15,.75+Math.sin(t*13+i*2)*.3+Math.random()*.2,1));dusts.forEach((m,i)=>{m.position.y=Math.sin(t*.25+i)*.08;m.position.x=Math.cos(t*.2+i)*.08});
  grade.uniforms.time.value=t%7;if(t<T4&&Math.random()<dt*6)SFX.crackle();if(t<T1&&Math.random()<dt*2)SFX.cricket();
@@ -436,7 +436,7 @@ function classify(name){const lo=name.toLowerCase();let suf=false;
  let n=lo.replace(/left|right/g,'').replace(/[^a-z0-9]/g,'');if(suf&&/[lr]$/.test(n))n=n.slice(0,-1);
  if(/(hips|pelvis)$/.test(n))return'hips';if(/(forearm|lowerarm)$/.test(n))return'fore';if(/(upperarm|arm)$/.test(n))return'arm';if(/hand$/.test(n))return'hand';
  if(/(upleg|thigh|upperleg)$/.test(n))return'thigh';if(/(lowerleg|calf|shin|leg)$/.test(n))return'shin';if(/foot$/.test(n))return'foot';
- if(/toe(base|s|1)?$/.test(n))return'toe';if(/spine\d?$/.test(n))return'spine';if(/neck\d?$/.test(n))return'neck';if(/head$/.test(n))return'head';return null}
+ if(/toe(base|s|1)?$/.test(n))return'toe';if(/spine\d?$/.test(n))return'spine';if(/neck\d?$/.test(n))return'neck';if(/head$/.test(n))return'head';if(/headtop(end)?$/.test(n))return'headtop';return null}
 function mkRig(model,H){const root=new THREE.Group();root.add(model);root.updateMatrixWorld(true);const all={};
  model.traverse(o=>{o.userData.q0=o.quaternion.clone();if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false}else{const p=classify(o.name||'');if(p)(all[p]=all[p]||[]).push(o)}});
  const wp=o=>o.getWorldPosition(new THREE.Vector3()),hips=(all.hips||[])[0],head=(all.head||[])[0],neck=(all.neck||[])[0];
@@ -445,10 +445,55 @@ function mkRig(model,H){const root=new THREE.Group();root.add(model);root.update
  _F0.set(0,0,0);let nt=0;(all.toe||[]).forEach(t=>{const tp=wp(t);let best=null,bd=9e9;(all.foot||[]).forEach(f=>{const fp=wp(f),d=fp.distanceTo(tp);if(d<bd){bd=d;best=fp}});if(best){_F0.x+=tp.x-best.x;_F0.z+=tp.z-best.z;nt++}});
  const F0=nt&&(_F0.x*_F0.x+_F0.z*_F0.z)>1e-8?V3(_F0.x,0,_F0.z).normalize():V3(0,0,1),R0=V3().crossVectors(F0,UPV);
  const pick=part=>{const a=all[part]||[];if(!a.length)return[null,null];const s2=a.map(o=>[o,wp(o).sub(hp).dot(R0)]).sort((x,y)=>x[1]-y[1]);return[s2[0][0],s2[s2.length-1][0]]};
- const spn=(all.spine||[]).slice().sort((a,b)=>wp(a).y-wp(b).y)[0]||null,rig={root,model,F0,hips,head,neck,spine:spn,arm:pick('arm'),fore:pick('fore'),hand:pick('hand'),thigh:pick('thigh'),shin:pick('shin'),foot:pick('foot'),toe:pick('toe')};
- const feet=(all.foot||[]).concat(all.toe||[]);let fy=1e9;feet.forEach(f=>{fy=Math.min(fy,wp(f).y)});const hh=feet.length?(wp(head).y-fy)/.85:0;
- let sc=1;if(hh>0)sc=H/hh;else{const b=new THREE.Box3().setFromObject(model);const sz=b.getSize(new THREE.Vector3());if(sz.y>0)sc=H/sz.y}
+ const htp=(all.headtop||[])[0]||null,spn=(all.spine||[]).slice().sort((a,b)=>wp(a).y-wp(b).y)[0]||null,rig={root,model,F0,hips,head,neck,spine:spn,headTop:htp,arm:pick('arm'),fore:pick('fore'),hand:pick('hand'),thigh:pick('thigh'),shin:pick('shin'),foot:pick('foot'),toe:pick('toe')};
+ const feet=(all.foot||[]).concat(all.toe||[]);let fy=1e9;feet.forEach(f=>{fy=Math.min(fy,wp(f).y)});let hh=feet.length?(wp(head).y-fy)/.85:0;
+ rig.baseH=model.userData.realH||hh;if(model.userData.realH)hh=model.userData.realH;let sc=1;if(hh>0)sc=H/hh;else{const b=new THREE.Box3().setFromObject(model);const sz=b.getSize(new THREE.Vector3());if(sz.y>0)sc=H/sz.y}
  root.scale.setScalar(sc);return rig}
+/* modèle statique en T-pose (sans squelette) -> on lui construit un squelette et des poids de peau à partir de sa forme */
+function autoRig(scene){scene.updateMatrixWorld(true);let mesh=null,skinned=false;
+ scene.traverse(o=>{if(o.isSkinnedMesh)skinned=true;else if(o.isMesh&&!mesh)mesh=o});if(skinned||!mesh)return scene;
+ const g=mesh.geometry.clone();g.applyMatrix4(mesh.matrixWorld);const P=g.attributes.position.array,n=g.attributes.position.count;
+ g.computeBoundingBox();const bb=g.boundingBox,y0=bb.min.y,y1=bb.max.y,h=y1-y0,cx=(bb.min.x+bb.max.x)/2,hw=Math.max(bb.max.x-cx,cx-bb.min.x);
+ const med=a=>{a.sort((p,q)=>p-q);return a.length?a[a.length>>1]:0},ax=[],az=[],zs=[];
+ for(let i=0;i<n;i++)if(Math.abs(P[i*3]-cx)>.7*hw){ax.push(P[i*3+1]);az.push(P[i*3+2])}
+ const armY=med(ax),armZ=med(az);let tw=0;
+ for(let i=0;i<n;i++){const y=P[i*3+1];if(y>armY-.12*h&&y<armY-.04*h){tw=Math.max(tw,Math.abs(P[i*3]-cx));zs.push(P[i*3+2])}}
+ const zc=med(zs);let neckY=armY+.08*h,mw=1e9;
+ for(let y=armY+.04*h;y<y1-.12*h;y+=h/80){let w=0;for(let i=0;i<n;i++){const yy=P[i*3+1];if(yy>=y&&yy<y+h/80)w=Math.max(w,Math.abs(P[i*3]-cx))}if(w>0&&w<mw){mw=w;neckY=y}}
+ const hipY=y0+(armY-y0)*.56,ankleY=y0+.03*h,kneeY=(hipY+ankleY)/2+.02*h,legX=.55*tw,sx=.75*tw,toeY=y0+.012*h;
+ let lz=0,lc=0,fz=0,fc=0,ez=0;for(let i=0;i<n;i++){const y=P[i*3+1];if(y>y0+.06*h&&y<y0+.16*h){lz+=P[i*3+2];lc++}if(y<y0+.03*h){fz+=P[i*3+2];fc++}}
+ lz=lc?lz/lc:zc;fz=fc?fz/fc:lz;const dz=fz>=lz?1:-1;for(let i=0;i<n;i++)if(P[i*3+1]<y0+.04*h)ez=Math.max(ez,P[i*3+2]*dz);
+ const J={hips:[cx,hipY,zc],spine:[cx,hipY+.45*(neckY-hipY),zc],neck:[cx,neckY,zc],head:[cx,neckY+.03*h,zc],headTop:[cx,y1,zc]};
+ const names=[],pos=[],par=[],seg=[],cls=[];
+ const add2=(nm,p,pr,sgm,kind,sd)=>{names.push(nm);pos.push(p);par.push(pr);seg.push(sgm);cls.push([kind,sd]);return names.length-1};
+ const pf='mixamorig:',iH=add2(pf+'Hips',J.hips,-1,null,'hips',0),iS=add2(pf+'Spine',J.spine,iH,null,'spine',0),iN=add2(pf+'Neck',J.neck,iS,null,'neck',0),iD=add2(pf+'Head',J.head,iN,null,'head',0),iT=add2(pf+'HeadTop_End',J.headTop,iD,null,'end',0);
+ const sg0=dz;/* gauche = dz sur x */
+ for(const[nm,sg]of[['Left',sg0],['Right',-sg0]]){
+  const sh=[cx+sg*sx,armY,armZ],el=[cx+sg*(sx+.45*(hw-sx)),armY,armZ],wr=[cx+sg*(sx+.85*(hw-sx)),armY,armZ],tp=[cx+sg*hw,armY,armZ];
+  const a=add2(pf+nm+'Arm',sh,iS,null,'arm',sg),f=add2(pf+nm+'ForeArm',el,a,null,'fore',sg),hd=add2(pf+nm+'Hand',wr,f,null,'hand',sg);add2(pf+nm+'HandEnd',tp,hd,null,'end',sg);
+  const hp=[cx+sg*legX,hipY,zc],kn=[cx+sg*legX,kneeY,zc],an=[cx+sg*legX,ankleY,lz],to=[cx+sg*legX,toeY,dz*(ez-.01*h)];
+  const t=add2(pf+nm+'UpLeg',hp,iH,null,'thigh',sg),sn=add2(pf+nm+'Leg',kn,t,null,'shin',sg),ft=add2(pf+nm+'Foot',an,sn,null,'foot',sg),tb=add2(pf+nm+'ToeBase',to,ft,null,'toe',sg);add2(pf+nm+'ToeEnd',[to[0],toeY,to[2]+dz*.03*h],tb,null,'end',sg)}
+ /* segments qui portent les poids : [os, début, fin] */
+ const SG=[];const link=(i,j)=>SG.push([i,pos[i],pos[j]]);
+ link(iH,iS);link(iS,iN);link(iN,iD);link(iD,iT);
+ names.forEach((nm,i)=>{const[k]=cls[i];if(['arm','fore','hand','thigh','shin','foot'].includes(k)){const c=names.findIndex((_,j)=>par[j]===i&&cls[j][0]!=='x');if(c>=0)link(i,c)}});
+ const sm2=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+ const dseg=(x,y,z,a,b)=>{const vx=b[0]-a[0],vy=b[1]-a[1],vz=b[2]-a[2],l=vx*vx+vy*vy+vz*vz||1e-9;let t=((x-a[0])*vx+(y-a[1])*vy+(z-a[2])*vz)/l;t=Math.max(0,Math.min(1,t));const dx=x-(a[0]+vx*t),dy=y-(a[1]+vy*t),dd=z-(a[2]+vz*t);return dx*dx+dy*dy+dd*dd};
+ const E2=(.02*h)**2,SI=new Uint16Array(n*4),SW=new Float32Array(n*4);
+ for(let v=0;v<n;v++){const x=P[v*3],y=P[v*3+1],z=P[v*3+2],ws=[];
+  for(const[bi,a,b]of SG){const[k,sd]=cls[bi];let m=1;
+   if(k==='arm'||k==='fore'||k==='hand')m=sm2(.55*tw,.9*tw,Math.abs(x-cx));
+   else if(k==='thigh'||k==='shin'||k==='foot')m=sm2(0,.08*h,hipY-y)*sm2(-.5*legX,.5*legX,(x-cx)*sd);
+   else if(k==='head')m=sm2(neckY-.02*h,neckY+.03*h,y);
+   else if(k==='hips'||k==='spine'||k==='neck')m=1-sm2(neckY-.02*h,neckY+.05*h,y);
+   if(k==='neck')m*=sm2(neckY-.04*h,neckY,y)+.0;
+   const d2=dseg(x,y,z,a,b)+E2;ws.push([bi,m/(d2*d2)])}
+  ws.sort((p,q)=>q[1]-p[1]);let top=ws.slice(0,4),sum=top.reduce((s2,w)=>s2+w[1],0);if(!(sum>0)){top=[[iS,1]];sum=1}
+  top.forEach((w,j)=>{SI[v*4+j]=w[0];SW[v*4+j]=w[1]/sum})}
+ g.setAttribute('skinIndex',new THREE.BufferAttribute(SI,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(SW,4));
+ const bones=names.map((nm,i)=>{const b=new THREE.Bone();b.name=nm;return b});
+ bones.forEach((b,i)=>{if(par[i]<0)b.position.set(...pos[i]);else{const q=pos[par[i]];b.position.set(pos[i][0]-q[0],pos[i][1]-q[1],pos[i][2]-q[2]);bones[par[i]].add(b)}});
+ const sk=new THREE.SkinnedMesh(g,mesh.material);sk.frustumCulled=false;sk.add(bones[iH]);const out=new THREE.Group();out.add(sk);out.updateMatrixWorld(true);sk.bind(new THREE.Skeleton(bones));out.userData.realH=h;return out}
 /* pose assise : les os sont orientés vers des directions du monde, à partir du T-pose d'origine */
 function seatRig(rig,x,z,hipY,fd,nod=0,bounce=0){const{root,model}=rig;
  root.rotation.y=Math.atan2(fd.x,fd.z)-Math.atan2(rig.F0.x,rig.F0.z);
@@ -478,12 +523,35 @@ function standRig(rig,x,z,fd,ex=0,nod=0){const{root,model}=rig;
  root.updateMatrixWorld(true);rig.hips.getWorldPosition(_p1);root.position.x+=x-_p1.x;root.position.z+=z-_p1.z;
  let fy=1e9;[...rig.foot,...rig.toe].forEach(f=>{if(f){f.getWorldPosition(_p2);fy=Math.min(fy,_p2.y)}});root.position.y-=fy;root.updateMatrixWorld(true)}
 const GLD=new GLTFLoader(),DR=new DRACOLoader();DR.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/');GLD.setDRACOLoader(DR);GLD.setMeshoptDecoder(MeshoptDecoder);
-function loadRig(url,H,cb){try{GLD.load(url,g=>{try{cb(mkRig(g.scene,H))}catch(e){console.warn('modèle inutilisable :',url,e.message)}},undefined,()=>console.warn('modèle introuvable :',url))}catch(e){console.warn(url,e)}}
-loadRig('compte.glb',1.7,r=>{GLB.count=r;TB.add(r.root);count.root.visible=false});
+function loadRig(url,H,cb){try{GLD.load(url,g=>{try{cb(mkRig(autoRig(g.scene),H))}catch(e){console.warn('modèle inutilisable :',url,e.message)}},undefined,()=>console.warn('modèle introuvable :',url))}catch(e){console.warn(url,e)}}
+loadRig('comte.glb',1.7,r=>{GLB.count=r;TB.add(r.root);count.root.visible=false});
 loadRig('comtesse.glb',1.62,r=>{GLB.contessa=r;TB.add(r.root);contessa.root.visible=false});
 loadRig('bijoutier.glb',1.7,r=>{GLB.jw=r;JW.add(r.root);jw.root.visible=false});
 loadRig('chevalier.glb',1.72,r=>{GLB.chev=r;TB.add(r.root);chev.root.visible=false});
 const FWD=V3(0,0,1),BWD=V3(0,0,-1);
+/* l'enfant importé COPIE le squelette de l'enfant procédural (marche, rampe, assis, IK, plume) : tous les gestes restent ceux déjà réglés */
+const _mv=new THREE.Vector3(),_fd=new THREE.Vector3();
+const PWd=(o,x,y,z)=>_mv.set(x,y,z).applyMatrix4(o.matrixWorld).clone();
+loadRig('enfant.glb',1.9,r=>{GLB.kid=r;K.add(r.root)});
+function mirrorChild(rig){const c=child,par=c.root.parent;if(!par)return;
+ if(!rig.hid){rig.hid=true;c.root.traverse(o=>{if(o.isMesh){let p=o,inQ=false;while(p){if(p===quill){inQ=true;break}p=p.parent}if(!inQ)o.visible=false}})}
+ if(rig.root.parent!==par)par.add(rig.root);
+ c.root.updateMatrixWorld(true);const s0=c.root.scale.x,root=rig.root;root.scale.setScalar(s0*1.9/rig.baseH);
+ _fd.set(Math.sin(c.root.rotation.y),0,Math.cos(c.root.rotation.y));root.rotation.y=Math.atan2(_fd.x,_fd.z)-Math.atan2(rig.F0.x,rig.F0.z);
+ rig.model.traverse(o=>{if(o.userData.q0)o.quaternion.copy(o.userData.q0)});
+ const A=(b,cc,d)=>{if(!b||!cc)return;root.updateMatrixWorld(true);b.getWorldPosition(_p1);cc.getWorldPosition(_p2);_p2.sub(_p1);if(_p2.lengthSq()<1e-12||d.lengthSq()<1e-12)return;_p2.normalize();_q1.setFromUnitVectors(_p2,d.normalize());b.getWorldQuaternion(_q2);_q2.premultiply(_q1);b.parent.getWorldQuaternion(_q3);b.quaternion.copy(_q3.invert().multiply(_q2))};
+ const hipsW=PWd(c.body,0,0,0),neckW=PWd(c.body,0,.74,0);
+ A(rig.spine,rig.neck,neckW.clone().sub(hipsW));
+ A(rig.head,rig.headTop,_mv.set(0,1,0).transformDirection(c.head.matrixWorld).clone());
+ [0,1].forEach(i=>{const j=1-i,hj=PWd(c.hip[j],0,0,0),kn=PWd(c.kn[j],0,0,0),an=PWd(c.kn[j],0,-.425,0),tp=PWd(c.kn[j],0,-.43,1),sh=PWd(c.sh[j],0,0,0),el=PWd(c.el[j],0,0,0),wr=PWd(c.hands[j],0,0,0);
+  A(rig.thigh[i],rig.shin[i],kn.clone().sub(hj));A(rig.shin[i],rig.foot[i],an.clone().sub(kn));A(rig.foot[i],rig.toe[i],tp.sub(an));
+  A(rig.arm[i],rig.fore[i],el.clone().sub(sh));A(rig.fore[i],rig.hand[i],wr.clone().sub(el))});
+ root.updateMatrixWorld(true);rig.hips.getWorldPosition(_p1);root.position.x+=hipsW.x-_p1.x;root.position.z+=hipsW.z-_p1.z;
+ const k0=PWd(c.kn[0],0,0,0),h0=PWd(c.hip[0],0,0,0),sitting=h0.y-k0.y<.15*s0;
+ root.updateMatrixWorld(true);
+ if(sitting){rig.hips.getWorldPosition(_p1);root.position.y+=hipsW.y-_p1.y}
+ else{let lg=1e9;[...rig.foot,...rig.toe,...rig.shin].forEach(b=>{if(b){b.getWorldPosition(_p2);lg=Math.min(lg,_p2.y)}});let lp=1e9;for(let j=0;j<2;j++)lp=Math.min(lp,PWd(c.kn[j],0,-.425,0).y-.03*s0,PWd(c.kn[j],0,0,0).y-.056*s0);root.position.y+=lp-lg}
+ root.updateMatrixWorld(true)}
 /* ================= LECTEUR : clic droit = pause + barre de temps ; pierre.mp4 ================= */
 let paused=false,was=[],drag=false,MUS=null,musErr=false;const EV=E.slice();
 const PV=$('pv'),PW=[[9,4],[16.9,3.5]];let pvOk=true;PV.addEventListener('error',()=>{pvOk=false});
