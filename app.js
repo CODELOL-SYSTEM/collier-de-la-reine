@@ -539,18 +539,21 @@ function mirrorChild(rig){const c=child,par=c.root.parent;if(!par)return;
  c.root.updateMatrixWorld(true);const s0=c.root.scale.x,root=rig.root;root.scale.setScalar(s0*1.9/rig.baseH);
  _fd.set(Math.sin(c.root.rotation.y),0,Math.cos(c.root.rotation.y));root.rotation.y=Math.atan2(_fd.x,_fd.z)-Math.atan2(rig.F0.x,rig.F0.z);
  rig.model.traverse(o=>{if(o.userData.q0)o.quaternion.copy(o.userData.q0)});
- const A=(b,cc,d)=>{if(!b||!cc)return;root.updateMatrixWorld(true);b.getWorldPosition(_p1);cc.getWorldPosition(_p2);_p2.sub(_p1);if(_p2.lengthSq()<1e-12||d.lengthSq()<1e-12)return;_p2.normalize();_q1.setFromUnitVectors(_p2,d.normalize());b.getWorldQuaternion(_q2);_q2.premultiply(_q1);b.parent.getWorldQuaternion(_q3);b.quaternion.copy(_q3.invert().multiply(_q2))};
  const hipsW=PWd(c.body,0,0,0),neckW=PWd(c.body,0,.74,0);
- A(rig.spine,rig.neck,neckW.clone().sub(hipsW));
- A(rig.head,rig.headTop,_mv.set(0,1,0).transformDirection(c.head.matrixWorld).clone());
- [0,1].forEach(i=>{const j=1-i,hj=PWd(c.hip[j],0,0,0),kn=PWd(c.kn[j],0,0,0),an=PWd(c.kn[j],0,-.425,0),tp=PWd(c.kn[j],0,-.43,1),sh=PWd(c.sh[j],0,0,0),el=PWd(c.el[j],0,0,0),wr=PWd(c.hands[j],0,0,0);
-  A(rig.thigh[i],rig.shin[i],kn.clone().sub(hj));A(rig.shin[i],rig.foot[i],an.clone().sub(kn));A(rig.foot[i],rig.toe[i],tp.sub(an));
-  A(rig.arm[i],rig.fore[i],el.clone().sub(sh));A(rig.fore[i],rig.hand[i],wr.clone().sub(el))});
- root.updateMatrixWorld(true);rig.hips.getWorldPosition(_p1);root.position.x+=hipsW.x-_p1.x;root.position.z+=hipsW.z-_p1.z;
- const k0=PWd(c.kn[0],0,0,0),h0=PWd(c.hip[0],0,0,0),sitting=h0.y-k0.y<.15*s0;
+ /* 1) les hanches du modèle sur celles de l'enfant */
+ root.updateMatrixWorld(true);rig.hips.getWorldPosition(_p1);root.position.add(_mv.copy(hipsW).sub(_p1));root.updateMatrixWorld(true);
+ /* 2) chaque os vise le POINT où se trouve l'articulation suivante de l'enfant (les mains vont là où sont les mains) */
+ const gp=b=>b.getWorldPosition(new THREE.Vector3());
+ const AT=(b,cc,target)=>{if(!b||!cc)return;root.updateMatrixWorld(true);b.getWorldPosition(_p1);cc.getWorldPosition(_p2);_p2.sub(_p1);const d=target.clone().sub(_p1);if(_p2.lengthSq()<1e-12||d.lengthSq()<1e-12)return;_p2.normalize();_q1.setFromUnitVectors(_p2,d.normalize());b.getWorldQuaternion(_q2);_q2.premultiply(_q1);b.parent.getWorldQuaternion(_q3);b.quaternion.copy(_q3.invert().multiply(_q2))};
+ AT(rig.hips,rig.spine,hipsW.clone().lerp(neckW,.45));AT(rig.spine,rig.neck,neckW);
+ if(rig.headTop){const U=_mv.set(0,1,0).transformDirection(c.head.matrixWorld).clone();root.updateMatrixWorld(true);rig.head.getWorldPosition(_p1);AT(rig.head,rig.headTop,_p1.clone().addScaledVector(U,1))}
+ [0,1].forEach(i=>{const j=1-i,kn=PWd(c.kn[j],0,0,0),an=PWd(c.kn[j],0,-.425,0),tp=PWd(c.kn[j],0,-.43,1),el=PWd(c.el[j],0,0,0),wr=PWd(c.hands[j],0,0,0),tip=PWd(c.hands[j],0,-.1,0);
+  AT(rig.thigh[i],rig.shin[i],kn);AT(rig.shin[i],rig.foot[i],an);root.updateMatrixWorld(true);rig.foot[i].getWorldPosition(_p1);AT(rig.foot[i],rig.toe[i],_p1.clone().add(tp.sub(an)));
+  AT(rig.arm[i],rig.fore[i],el);AT(rig.fore[i],rig.hand[i],wr)});
  root.updateMatrixWorld(true);
- if(sitting){rig.hips.getWorldPosition(_p1);root.position.y+=hipsW.y-_p1.y}
- else{let lg=1e9;[...rig.foot,...rig.toe,...rig.shin].forEach(b=>{if(b){b.getWorldPosition(_p2);lg=Math.min(lg,_p2.y)}});let lp=1e9;for(let j=0;j<2;j++)lp=Math.min(lp,PWd(c.kn[j],0,-.425,0).y-.03*s0,PWd(c.kn[j],0,0,0).y-.056*s0);root.position.y+=lp-lg}
+ /* 3) contact avec le sol (ou la chaise) */
+ const k0=PWd(c.kn[0],0,0,0),h0=PWd(c.hip[0],0,0,0),sitting=h0.y-k0.y<.15*s0;
+ if(!sitting){let lg=1e9;[...rig.foot,...rig.toe,...rig.shin].forEach(b=>{if(b){b.getWorldPosition(_p2);lg=Math.min(lg,_p2.y)}});let lp=1e9;for(let j=0;j<2;j++)lp=Math.min(lp,PWd(c.kn[j],0,-.425,0).y-.03*s0,PWd(c.kn[j],0,0,0).y-.056*s0);root.position.y+=lp-lg}
  root.updateMatrixWorld(true)}
 /* ================= LECTEUR : clic droit = pause + barre de temps ; pierre.mp4 ================= */
 let paused=false,was=[],drag=false,MUS=null,musErr=false;const EV=E.slice();
